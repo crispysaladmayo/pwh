@@ -330,7 +330,8 @@ function vClient(){const c=C(S.sel);const mine=DB.sessions.filter(s=>s.c===c.id)
  const nx=mine.filter(s=>isFuture(s)&&!s.pend)[0];const pend=mine.filter(s=>s.pend);const past=mine.filter(s=>!isFuture(s)).reverse();
  const act=(k,label,on)=>`<button onclick="${on}" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-size:12px;font-weight:600;padding:0;width:80px"><span style="width:48px;height:48px;border-radius:50%;background:#f2f2f2;display:flex;align-items:center;justify-content:center">${ic(k,20,'#151515',2)}</span>${label}</button>`;
  const cur=k=>mNow(c.id,k),first=k=>mFirst(c.id,k);
- const delta=k=>{const a=first(k),b=cur(k);if(a==null||b==null||a===b)return'';const d=+(b-a).toFixed(1);return `<span style="display:block;font-size:12px;color:#777;margin-top:2px">${d>0?'+':'−'}${fmt(Math.abs(d))} sejak awal</span>`};
+ const hh_=mHist(c.id),mLast=hh_.length?hh_[hh_.length-1].m:null,mFst=hh_.length?hh_[0].m:null;
+ const delta=k=>{if(!mFst||hh_.length<2)return'';const d=+(kgOf(mLast,k)-kgOf(mFst,k)).toFixed(1);if(!d)return'';return `<span style="display:block;font-size:12px;color:#777;margin-top:2px">${d>0?'+':'−'}${fmt(Math.abs(d))} kg sejak awal</span>`};
  const msRow=(x,big)=>{const now=cur(x.m);const left=now==null?null:+Math.abs(now-x.v).toFixed(1);const done=now!=null&&(x.m==='mus'?now>=x.v:now<=x.v);
   return `<div class="li" style="cursor:default;align-items:flex-start"><div style="flex:1"><p style="margin:0;font-size:16px;font-weight:700">${msTxt(x)}</p><p class="meta" style="margin-top:2px">${done?'✓ Tercapai':left!=null?fmt(left)+' '+ML[x.m][1]+' lagi':'Belum ada ukuran'}</p></div><span style="font-size:14px;font-weight:700;white-space:nowrap">${fdate(x.by)} ${d2(x.by).getFullYear()}</span></div>`};
  return `<div class="col"><div class="scroll grey">
@@ -344,7 +345,7 @@ function vClient(){const c=C(S.sel);const mine=DB.sessions.filter(s=>s.c===c.id)
  ${pend.length?`<div class="sect" style="padding-bottom:4px"><p class="gh">Menunggu persetujuan${q(16)}</p><div style="margin:4px -20px 0">${pend.map(s=>sessRow(s)).join('')}</div></div>`:''}
  ${grad?'':`<div class="sect" style="padding-bottom:4px"><p class="gh">Sesi berikutnya</p><div style="margin:4px -20px 0">${nx?sessRow(nx,true):'<p class="meta" style="padding:12px 20px">Belum ada sesi</p>'}</div></div>`}
  <div class="sect"><p class="gh">Progres</p>
-  ${cur('w')!=null?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px">${['w','fat','mus'].map(k=>`<div class="stat"><b>${fmt(cur(k))} ${ML[k][1]}</b><span>${ML[k][0].toLowerCase()}</span>${delta(k)}</div>`).join('')}</div>`:'<p class="meta" style="margin-top:8px">Belum ada ukuran</p>'}
+  ${cur('w')!=null?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px">${['w','fat','mus'].map(k=>stCell(mLast,k,delta(k))).join('')}</div>`:'<p class="meta" style="margin-top:8px">Belum ada ukuran</p>'}
   <div style="margin-top:18px">${(c.ms||[]).map(x=>msRow(x)).join('')}</div>
   <button class="lnk" onclick="A.S.form={m:'w',big:false};A.sheet('ms')">+ Milestone</button></div>
  <div class="sect"><p class="gh">Target besar</p>${c.big?msRow(c.big,true):''}<button class="lnk" onclick="A.S.form={m:(A.C('${c.id}').big||{}).m||'w',big:true};A.sheet('ms')">${c.big?'Ubah':'+ Target besar'}</button></div>
@@ -445,7 +446,11 @@ function vSession(){const s=SS(S.sel),c=C(s.c),m=s.m;
    ${m?mGrid(m):'<p class="meta" style="margin-top:8px">Belum diisi klien</p>'}</div>
   ${s.pend?'':`<div class="sect" style="margin-bottom:0"><button class="lnk" style="color:#c62828" onclick="A.sheet('del')">Hapus sesi</button></div>`}
  </div>${bar}</div>`}
-const mGrid=m=>`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px">${['w','fat','mus'].map(k=>`<div class="stat"><b>${fmt(m[k])} ${ML[k][1]}</b><span>${ML[k][0].toLowerCase()}</span></div>`).join('')}</div>`;
+const r1=x=>fmt((+x).toFixed(1));
+const kgOf=(m,k)=>k==='fat'?m.w*m.fat/100:m[k];
+const pctOf=(m,k)=>k==='fat'?m.fat:k==='mus'?m.mus/m.w*100:null;
+const stCell=(m,k,extra)=>{const p=pctOf(m,k);return `<div class="stat"><b>${r1(kgOf(m,k))} kg</b><span style="font-size:13px;font-weight:700;color:#444;margin-top:3px">${p!=null?r1(p)+' %':'&nbsp;'}</span><span>${ML[k][0].toLowerCase()}</span>${extra||''}</div>`};
+const mGrid=m=>`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px">${['w','fat','mus'].map(k=>stCell(m,k)).join('')}</div>`;
 A.reject=()=>{DB.sessions=DB.sessions.filter(s=>s.id!==S.sel);A.back();A.toast('Booking ditolak')};
 
 function vMe(){const k=DB.coach,t=k.totals;const own=S.mode==='coach';const pub=!own;
@@ -541,7 +546,7 @@ const vCMe=()=>{const me=C(S.me);const hist=DB.sessions.filter(s=>s.c===S.me&&s.
  return `<div class="col"><div class="scroll grey">
  <div class="sect" style="padding-top:24px"><h1 style="margin:0 0 16px;font-size:26px;font-weight:800">Profil saya</h1><div class="f"><label>Nama</label><input value="${me.name}"></div></div>
  <div class="sect"><p class="gh">Ukuran sekarang</p>${cur?mGrid(cur):'<p class="meta" style="margin-top:8px">Belum ada</p>'}</div>
- <div class="sect" style="padding-bottom:4px"><p class="gh">Riwayat ukuran<span class="m">${hist.length}</span></p><div style="margin-top:4px">${hist.map(s=>`<div class="li" style="cursor:default"><p style="flex:1;margin:0;font-size:15px;font-weight:700">${when(s.d)}</p><span style="font-size:13px;color:#555">${fmt(s.m.w)} kg · ${fmt(s.m.fat)}% · ${fmt(s.m.mus)} kg</span></div>`).join('')}</div></div>
+ <div class="sect" style="padding-bottom:4px"><p class="gh">Riwayat ukuran<span class="m">${hist.length}</span></p><div style="margin-top:4px">${hist.map(s=>`<div class="li" style="cursor:default"><p style="flex:1;margin:0;font-size:15px;font-weight:700">${when(s.d)}</p><span style="font-size:13px;color:#555">${r1(s.m.w)} · ${r1(kgOf(s.m,'fat'))} · ${r1(s.m.mus)} kg</span></div>`).join('')}</div></div>
  <div class="sect" style="display:flex;justify-content:space-between;align-items:center"><p class="gh">Coach</p><span style="font-size:15px;font-weight:600">${DB.coach.name}</span></div>
  <button class="sect" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:left" onclick="A.go('testi')"><span class="gh">Tulis testimoni</span>${ic('chev',18,'#999',2)}</button>
  </div></div>${clientNav()}`};
