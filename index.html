@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PowerHouse prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Visual language copied from coachapp/mocks/Prototype.dc.html (Coach App · prototipe v3) */
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#151515;background:#e9e9e9}
+button{font-family:Inter,sans-serif;cursor:pointer;color:#151515}
+input,textarea{font-family:Inter,sans-serif}
+.wrap{display:flex;gap:28px;align-items:flex-start;justify-content:center;padding:24px}
+.side{width:360px;font-size:13px;line-height:1.45}
+.side h1{font-size:18px;margin:0 0 4px}
+.mode{display:flex;gap:6px;margin:12px 0 16px}
+.mode button{flex:1;height:36px;border:0;border-radius:18px;background:#fff;font-weight:700;font-size:13px}
+.mode button.on{background:#151515;color:#fff}
+.qs{background:#fff;border-radius:12px;padding:12px 14px;max-height:660px;overflow:auto}
+.qs h2{font-size:14px;margin:0 0 8px}
+.qs ol{margin:0;padding-left:22px}.qs li{margin:0 0 8px;color:#333}
+.qs li.hl{background:#fff1d6;outline:4px solid #fff1d6}
+.phone{width:390px;height:844px;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+.col{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
+.scroll{flex:1;overflow-y:auto;min-height:0}
+.grey{background:#f2f2f2}
+.row{display:flex;align-items:center;gap:16px;padding:18px 20px;width:100%;border:0;background:#fff;text-align:left}
+.av{width:44px;height:44px;border-radius:50%;background:#d9d9d9;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#333;flex-shrink:0}
+.sec{margin:0;padding:24px 20px 6px;font-size:20px;font-weight:800;color:#151515}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;border:0;background:#fff}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:13px;font-weight:600;color:#555}
+.f input,.f textarea{height:52px;box-sizing:border-box;border:1px solid #d6d6d6;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;color:#151515;width:100%}
+.f textarea{height:110px;padding:12px 14px;resize:none}
+.pri{height:54px;border:0;border-radius:14px;background:#151515;color:#fff;font-size:16px;font-weight:700;width:100%}
+.ghost{height:44px;border:0;background:none;font-size:14px;font-weight:600;color:#555;width:100%}
+.ph{background:#cfcfcf;display:flex;align-items:center;justify-content:center;color:#7a7a7a;font-size:11px;font-weight:600}
+.chip{font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;background:#f2f2f2;white-space:nowrap;border:0}
+.h{margin:0;font-size:20px;font-weight:800}
+.h1{margin:0;padding:32px 20px 14px;font-size:30px;font-weight:800}
+.gh{margin:0;font-size:19px;font-weight:800;color:#151515}
+.gh .m{margin-left:8px;font-size:14px;font-weight:500;color:#666}
+.lnk{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0;border:0;background:none;font-size:14px;font-weight:700;color:#151515}
+.bar{padding:12px 20px 20px;border-top:1px solid #eee;flex-shrink:0;background:#fff}
+.sg{display:grid;grid-template-columns:28px 1fr 32px;gap:8px;align-items:center;font-size:15px;padding:5px 0}
+.sh{font-size:11px;color:#777;font-weight:600;padding:0 0 2px}
+.sect{background:#fff;padding:26px 20px;margin-bottom:12px}
+.gr{display:flex;align-items:center;gap:16px;width:100%;min-height:52px;padding:0 20px;border:0;background:none;text-align:left;box-sizing:border-box}
+.gr svg{width:24px;height:24px;flex-shrink:0;fill:none;stroke:#555;stroke-width:1.8}
+.gv{font-size:16px;color:#151515}
+.gsep{height:1px;background:#eee;margin:4px 0}
+.gp{padding:0 0 8px}
+.gopt{display:block;width:100%;padding:12px 20px 12px 64px;border:0;background:none;text-align:left;font-size:15px}
+.icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:none}
+.fab{position:absolute;right:20px;bottom:16px;height:52px;padding:0 20px;border-radius:26px;border:0;background:#151515;color:#fff;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:3}
+.li{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid #eee;background:none;text-align:left}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:10}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:12px 20px 20px;display:flex;flex-direction:column;gap:8px;z-index:11;max-height:80%;overflow:auto}
+.grab{width:40px;height:5px;border-radius:3px;background:#d6d6d6;align-self:center;margin-bottom:8px;flex-shrink:0}
+.sheet h2{margin:0 0 8px;font-size:22px;font-weight:800}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 0;border:0;border-bottom:1px solid #f2f2f2;background:#fff;font-size:15px;font-weight:600;text-align:left}
+.toast{pointer-events:none;position:absolute;left:20px;right:20px;top:20px;background:#151515;color:#fff;border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20}
+.q{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#f59e0b;color:#fff;font-size:10px;font-weight:800;margin-left:4px;vertical-align:middle;cursor:help;line-height:1}
+.next{background:#151515;color:#fff}.next .meta,.next .t2{color:#bdbdbd}.next .ci{color:#fff}
+.meta{margin:2px 0 0;font-size:14px;color:#666;line-height:1.45}.nt{margin:6px 0 0;font-size:14px;line-height:1.45}.t2{color:#888}
+.nm{margin:0;font-size:16px;font-weight:700}
+.stat b{display:block;font-size:24px;font-weight:800}.stat span{display:block;font-size:12px;color:#777;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone"></div>
+  <div class="side">
+    <h1>PowerHouse (PwH)</h1>
+    <div style="color:#666">Prototipe dari PRD "987ea280…_PowerHouse", memakai gaya visual "Coach App · prototipe v3". Data di layar adalah contoh.</div>
+    <div class="mode">
+      <button id="m-auth" onclick="setMode('auth')">Daftar / Masuk</button>
+      <button id="m-coach" onclick="setMode('coach')">Coach</button>
+      <button id="m-client" onclick="setMode('client')">Klien</button>
+    </div>
+    <div class="qs">
+      <h2>Pertanyaan terbuka</h2>
+      <div style="color:#666;margin-bottom:10px">Titik oranye bernomor di layar = bagian yang PRD belum jelaskan. Klik untuk menyorot pertanyaannya.</div>
+      <ol id="qlist"></ol>
+    </div>
+  </div>
+</div>
+<script>
+{
+const QS=[
+ 'Dijawab Val (7 Des): coach mengundang klien lewat email, lalu kartu klien nonaktif dibuat. Masih terbuka: perlu nama atau sisa sesi saat mengundang? Undangan bisa dikirim ulang / kedaluwarsa? Boleh menjadwalkan sesi untuk klien yang belum daftar? Kartu nonaktif bisa dibuka?',
+ 'Sesi dihitung "selesai" kapan? Mock memakai: klien sudah check-in = selesai (dipakai di angka 2/5 dan nomor sesi).',
+ '"Sesi ke-5 dari 76": 76 itu apa (total sesi terjadwal, ukuran paket, atau semua sesi)? Mock hanya menulis "Sesi ke-5".',
+ 'Sesi tersisa vs terjadwal: apakah "sisa" sudah termasuk yang terjadwal? Apakah check-in otomatis mengurangi sisa, atau hanya diubah coach?',
+ 'Sesi terhubung ke apa: program (form di Jadwal, kartu sesi) atau "session package" (form di Detail klien)? Dua form buat sesi di PRD isinya beda; mock mengikuti masing-masing persis.',
+ 'Istilah pengganti "session package": usulan "Menu latihan". Perlu konfirmasi.',
+ 'Set: PRD hanya menyebut berat per set. Hevy (dan screenshot di PRD) juga punya repetisi. Repetisi dicatat? Mock hanya KG.',
+ 'Gerakan latihan: ketik bebas atau pilih dari pustaka gerakan seperti Hevy? Siapa yang mengisi pustakanya?',
+ 'Satu menu latihan bisa dipakai di beberapa program ("pilih atau buat")? Satu program berisi berapa menu latihan?',
+ 'Data ukuran tubuh: PRD tidak menyebut kolomnya. Total di profil coach (lemak terbakar, otot bertambah, berat turun) menyiratkan berat, lemak, otot. Kolom pasti dan satuannya (kg atau %)?',
+ 'Rumus lemak terbakar / otot bertambah / berat turun: ukuran pertama vs terakhir tiap klien? Klien nonaktif/lulus ikut dihitung?',
+ 'PRD bilang validasi data publik "dijelaskan di halaman check-in klien", tapi bagian check-in tidak berisi aturan itu. Aturannya apa?',
+ 'Progres dan target: metrik apa, siapa yang mengisi milestone dan target besar (coach atau klien), ada berapa milestone? Kalimat motivasi dari mana?',
+ 'Nomor HP klien tidak disimpan, tapi pengingat dikirim ke WhatsApp klien. Coach memilih kontak sendiri di WhatsApp? Isi pesan bawaan dan URL-nya?',
+ 'Check-in lewat URL statis: kalau klien punya beberapa sesi, sesi mana yang di-check-in? Ada batas waktu (hanya di hari sesi)? Boleh check-in sesi yang akan datang?',
+ 'Sesi yang dibuat klien: perlu disetujui coach? Mengurangi sisa sesi? Klien bisa memilih program apa saja milik coach?',
+ 'Beranda klien: "tampilkan semua sesi" vs "hari ini penuh, besok maks 3" bertentangan. Kartu sesi di sisi klien menulis nama klien sendiri; diganti nama coach?',
+ 'Tombol "Update ukuran" di beranda klien membuka apa? PRD bilang ukuran diisi di detail sesi. Mock membuka sesi hari ini.',
+ 'Testimoni: ditulis siapa (klien?) dan dari layar mana? Tidak ada layar menulis testimoni di PRD.',
+ 'Daftar pilihan sertifikasi diisi siapa? Verifikasi "oleh orang dari aplikasi" butuh alat admin yang tidak ada di PRD.',
+ 'Cari coach: coach dengan beberapa gym dihitung dari gym terdekat? Klien yang sudah punya coach boleh punya coach kedua?',
+ 'Nonaktif dan lulus: dua status terpisah atau satu? Klien nonaktif/lulus hilang dari beranda dan daftar klien? Bisa diaktifkan lagi?',
+ 'Tampilan jadwal: teks PRD bilang tampilan per hari Google, screenshot di PRD tampilan minggu. Mock: per hari dengan strip tanggal seminggu (sama seperti Jadwal di prototipe v3).',
+ 'Catatan khusus coach (mis. obesitas) tampil di kartu klien, tapi PRD tidak bilang di mana diisi. Mock: bagian Catatan di detail klien.',
+ 'Tujuan beranda coach menyebut "klien tanpa sesi / belum check-in", tapi tidak ada komponen khusus. Mock hanya menulis "Belum ada sesi" di baris klien.',
+ 'Halaman Klien (navbar) vs daftar klien di beranda: isinya sama? Klien nonaktif/lulus tampil di sana?',
+ 'Lupa kata sandi tidak ada di PRD. Panjang dan masa berlaku OTP?',
+ 'Klien, program, dan sesi contoh saat daftar: diberi label "contoh"? Klien contoh tidak punya akun.',
+ 'PRD: 5 angka total di layar pertama profil, tanpa rating bintang. Mock memakai susunan v3 (strip + kartu gelap lemak terbakar) tapi isi angkanya persis 5 dari PRD; rating, "beban naik", paket harga, dan kalimat perbandingan dihapus karena tidak ada di PRD.',
+ 'Lokasi gym di profil coach: diisi lewat Google Places juga (dibutuhkan untuk radius 25 km)?',
+ 'Coach mengubah/menghapus sesi: klien diberi tahu?'
+];
+document.getElementById('qlist').innerHTML=QS.map((x,i)=>`<li id="q${i+1}">${x}</li>`).join('');
+window.Q=(n,e)=>{if(e)e.stopPropagation();document.querySelectorAll('.qs li').forEach(l=>l.classList.remove('hl'));const el=document.getElementById('q'+n);el.classList.add('hl');el.scrollIntoView({block:'center',behavior:'smooth'})};
+const q=n=>`<span class="q" onclick="Q(${n},event)">${n}</span>`;
+
+const P_={back:'M15 5l-7 7 7 7',close:'M6 6l12 12M18 6L6 18',chev:'M9 5l7 7-7 7',plus:'M12 5v14M5 12h14',prog:'M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12',
+ person:'<circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"></path>',clock:'<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
+ pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle>',note:'<path d="M4 20h4L19 9l-4-4L4 16z"></path>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path>',share:'M12 3v13M7 8l5-5 5 5M5 14v6h14v-6',
+ check:'M5 12l5 5 9-10',scale:'<rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M9 9a4 4 0 0 1 6 0l-2 3"></path>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"></path>',pack:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"></path><path d="M4 8l8 4 8-4M12 12v8"></path>'};
+const ic=(k,sz,col,w)=>{const p=P_[k];const inner=p.startsWith('<')?p:`<path d="${p}"></path>`;return `<svg width="${sz||22}" height="${sz||22}" viewBox="0 0 24 24" fill="none" stroke="${col||'#151515'}" stroke-width="${w||2.2}" aria-hidden="true">${inner}</svg>`};
+const grIc=k=>{const p=P_[k];return `<svg viewBox="0 0 24 24" aria-hidden="true">${p.startsWith('<')?p:`<path d="${p}"></path>`}</svg>`};
+
+const TODAY='2026-12-07',NOW=10.25;
+const HARI=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const d2=iso=>new Date(iso+'T00:00:00');
+const addD=(iso,n)=>{const d=d2(iso);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=iso=>{const d=d2(iso);return HARI[d.getDay()]+' '+d.getDate()+' '+BLN[d.getMonth()]};
+const rel=iso=>iso===TODAY?'Hari ini':iso===addD(TODAY,1)?'Besok':'';
+const when=iso=>rel(iso)||fdate(iso);
+const hh=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return String(H).padStart(2,'0')+'.'+String(M).padStart(2,'0')};
+const fmt=n=>String(n).replace('.',',');
+const ini=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+
+function seedFull(){return{
+ coach:{name:'Dimas Pratama',phone:'0812 3456 7890',spec:['Turun berat badan','Kekuatan','Rehabilitasi lutut'],
+  certs:[{n:'BNSP Pelatih Kebugaran',v:true},{n:'ACE Personal Trainer',v:true},{n:'NASM CPT',v:false}],
+  totals:{sessions:312,grad:14,fat:68,muscle:21,weight:94},
+  gyms:['Kemang Fitness','Senayan City Gym'],ba:3,
+  testi:['Lutut saya dulu sakit tiap naik tangga. Sekarang bisa squat lagi.','Turun 9 kg dalam 4 bulan, tanpa diet aneh-aneh.']},
+ programs:[{id:'p1',name:'Upper body pemula',notes:'Makan: protein tiap makan.\nAktivitas: 8.000 langkah.\nTidur: 7 jam.',pk:['k1']},
+  {id:'p2',name:'Kaki & core',notes:'',pk:['k2']},{id:'p3',name:'Full body 3x seminggu',notes:'Tidur minimal 7 jam.',pk:['k1','k2']}],
+ packs:[{id:'k1',name:'Upper A',ex:[{n:'Bench press',s:[30,30,30]},{n:'Lat pulldown',s:[35,35,35]},{n:'Shoulder press',s:[8,8,8]}]},
+  {id:'k2',name:'Kaki A',ex:[{n:'Back squat',s:[50,50,50,50]},{n:'Romanian deadlift',s:[40,40,40]}]}],
+ clients:[
+  {id:'sari',name:'Sari Putri',joined:'2026-12-01',prior:2,left:7,note:'Hipertensi, cek tensi dulu'},
+  {id:'rina',name:'Rina Kusuma',joined:'2026-11-28',prior:10,left:9,note:''},
+  {id:'andre',name:'Andre Wijaya',joined:'2026-11-20',prior:6,left:12,note:'Lutut kiri cedera lama',ms:{label:'Berat',start:88,now:84.6,next:82,unit:'kg'},big:{label:'Berat 78 kg',by:'Mar 2027'}},
+  {id:'dewi',name:'Dewi Lestari',joined:'2026-11-05',prior:4,left:15,note:''},
+  {id:'budi',name:'Budi Santoso',joined:'2026-10-02',prior:8,left:2,note:'Obesitas'},
+  {id:'tono',name:'Tono Hartono',joined:'2026-09-14',prior:20,left:4,note:''},
+  {id:'maya',name:'',email:'maya.lestari@email.com',inv:true,joined:'2026-12-06',prior:0,left:0,note:''}],
+ sessions:[
+  {id:'a1',c:'andre',d:'2026-11-30',f:9,t:10,loc:'Kemang Fitness',p:'p2',note:'',in:true,m:{w:86.0,fat:22.1,mus:33.0}},
+  {id:'a2',c:'andre',d:'2026-12-03',f:9,t:10,loc:'Kemang Fitness',p:'p1',note:'Tidur kurang',in:true,m:{w:85.2,fat:21.6,mus:33.2}},
+  {id:'s1',c:'rina',d:TODAY,f:7,t:8,loc:'Kemang Fitness',p:'p1',note:'',in:true},
+  {id:'s2',c:'andre',d:TODAY,f:9,t:10,loc:'Kemang Fitness',p:'p2',note:'Lutut kiri agak nyeri',in:true,m:{w:84.6,fat:21.2,mus:33.4}},
+  {id:'s3',c:'sari',d:TODAY,f:11,t:12,loc:'Senayan City Gym',p:'p3',note:'',in:false},
+  {id:'s4',c:'budi',d:TODAY,f:16.5,t:17.5,loc:'Rumah klien, Cipete',p:'p3',note:'Baru sembuh flu',in:false},
+  {id:'s5',c:'dewi',d:TODAY,f:19,t:20,loc:'Kemang Fitness',p:'p1',note:'',in:false},
+  {id:'s6',c:'rina',d:addD(TODAY,1),f:7,t:8,loc:'Kemang Fitness',p:'p3',note:'',in:false},
+  {id:'s7',c:'dewi',d:addD(TODAY,1),f:8,t:9,loc:'Kemang Fitness',p:'p1',note:'',in:false},
+  {id:'s8',c:'tono',d:addD(TODAY,1),f:10,t:11,loc:'Senayan City Gym',p:'p2',note:'',in:false},
+  {id:'s9',c:'sari',d:addD(TODAY,1),f:18,t:19,loc:'Senayan City Gym',p:'p3',note:'',in:false},
+  {id:'s10',c:'andre',d:addD(TODAY,2),f:9,t:10,loc:'Kemang Fitness',p:'p1',note:'',in:false},
+  {id:'s11',c:'andre',d:addD(TODAY,4),f:9,t:10,loc:'Kemang Fitness',p:'p2',note:'',in:false}]}}
+function seedFresh(name){return{
+ coach:{name:name||'Coach baru',phone:'',spec:[],certs:[],totals:{sessions:0,grad:0,fat:0,muscle:0,weight:0},gyms:[],ba:0,testi:[]},
+ programs:[{id:'p1',name:'Program contoh',notes:'',pk:['k1']}],packs:[{id:'k1',name:'Menu latihan contoh',ex:[{n:'Squat',s:[20,20,20]}]}],
+ clients:[{id:'cx',name:'Klien contoh',joined:TODAY,prior:0,left:10,note:''}],
+ sessions:[{id:'x1',c:'cx',d:addD(TODAY,1),f:8,t:9,loc:'Lokasi contoh',p:'p1',note:'',in:false}]}}
+
+let DB=seedFull();
+const S={mode:'auth',scr:'login',tab:'home',stack:[],sel:null,day:TODAY,sheet:null,toast:'',form:{},me:'andre',fresh:false,regName:'',open:null};
+const C=id=>DB.clients.find(c=>c.id===id),P=id=>DB.programs.find(p=>p.id===id),K=id=>DB.packs.find(k=>k.id===id),SS=id=>DB.sessions.find(s=>s.id===id);
+const byTime=(a,b)=>a.d===b.d?a.f-b.f:a.d<b.d?-1:1;
+const isFuture=s=>s.d>TODAY||(s.d===TODAY&&s.f>NOW);
+const sessNum=s=>C(s.c).prior+DB.sessions.filter(x=>x.c===s.c).sort(byTime).indexOf(s)+1;
+const nextId=list=>{const f=list.filter(isFuture).sort(byTime);return f[0]&&f[0].id};
+const stats=c=>{const m=DB.sessions.filter(s=>s.c===c.id);return{done:c.prior+m.filter(s=>s.in).length,sch:m.filter(s=>!s.in&&s.d>=TODAY).length,left:c.left}};
+const progName=s=>s.p?P(s.p).name:(s.k?K(s.k).name:'');
+const mySessions=()=>DB.sessions.filter(s=>S.mode==='coach'||s.c===S.me);
+
+const A=window.A={};
+A.go=(scr,extra)=>{S.stack.push({scr:S.scr,sel:S.sel,form:S.form,pk:S.pk});S.scr=scr;Object.assign(S,extra||{});S.sheet=null;S.open=null;R(true)};
+A.back=()=>{const p=S.stack.pop();if(p){S.scr=p.scr;S.sel=p.sel;S.form=p.form;S.pk=p.pk}S.sheet=null;S.open=null;R(true)};
+A.tab=t=>{S.tab=t;S.scr=t;S.stack=[];S.sheet=null;R(true)};
+A.toast=t=>{S.toast=t;R();clearTimeout(A._t);A._t=setTimeout(()=>{S.toast='';R()},2200)};
+A.sheet=x=>{S.sheet=x;R()};
+A.close=()=>{S.sheet=null;R()};
+A.tg=k=>{S.open=S.open===k?null:k;R()};
+window.setMode=m=>{if(m==='client'&&S.fresh){DB=seedFull();S.fresh=false}S.mode=m;S.stack=[];S.sheet=null;S.scr=m==='auth'?'login':'home';S.tab='home';S.day=TODAY;R(true)};
+A.S=S;A.C=C;A.SS=SS;A.K=K;A.P=P;A.DB=()=>DB;A.addD=addD;A.TODAY=TODAY;
+
+const backBtn=(right)=>`<div style="display:flex;align-items:center;padding:12px 12px 0;flex-shrink:0;background:#fff"><button class="icon" aria-label="Kembali" onclick="A.back()">${ic('back')}</button>${right||''}</div>`;
+const fab=(label,on)=>`<button class="fab" onclick="${on}">${ic('plus',18,'#fff',2.5)}${label}</button>`;
+function nav(items){return `<nav style="display:grid;grid-template-columns:repeat(${items.length},minmax(0,1fr));border-top:1px solid #eee;height:68px;background:#fff;flex-shrink:0">${items.map(([k,l])=>{const on=S.tab===k;return `<button class="tab" onclick="A.tab('${k}')" style="color:${on?'#151515':'#888'};font-weight:${on?700:500}"><span style="width:20px;height:20px;border-radius:5px;background:${on?'#151515':'transparent'};border:2px solid ${on?'#151515':'#888'};box-sizing:border-box"></span>${l}</button>`}).join('')}</nav>`}
+const coachNav=()=>nav([['home','Beranda'],['prog','Program'],['clients','Klien'],['sched','Jadwal'],['me','Profil']]);
+const clientNav=()=>nav([['home','Beranda'],['find','Cari coach'],['sched','Jadwal'],['me','Profil saya']]);
+const hadir=s=>s.in?'<span class="ci" style="font-size:12px;font-weight:700">✓ Hadir</span>':'<span class="ci t2" style="font-size:12px">Belum hadir</span>';
+
+function sessRow(s,next){const c=C(s.c);const target=S.mode==='client'?'cSession':'session';
+ return `<button class="row ${next?'next':''}" onclick="A.go('${target}',{sel:'${s.id}'})" style="align-items:flex-start">
+ <div style="width:58px;flex-shrink:0"><p style="margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em">${hh(s.f)}</p><p class="t2" style="margin:2px 0 0;font-size:13px">${hh(s.t)}</p></div>
+ <div style="flex-grow:1;min-width:0">${next?'<p style="margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.08em">BERIKUTNYA</p>':''}<p class="nm">${c.name}${S.mode==='client'?q(17):''}</p>
+  <p class="meta">${s.loc}</p>
+  <p class="meta">${progName(s)}${s.k&&!s.p?q(5):''}</p>
+  ${s.note?`<p class="nt">${s.note}</p>`:''}
+  <p class="t2" style="margin:6px 0 0;font-size:12px">Sesi ke-${sessNum(s)}${q(3)}</p></div>
+ <div style="padding-top:3px;white-space:nowrap">${hadir(s)}</div></button>`}
+
+function sessGroups(list,all){const nid=nextId(list);let h='';
+ const dates=all?[...new Set(list.filter(s=>s.d>=TODAY).map(s=>s.d))].sort():[TODAY,addD(TODAY,1)];
+ dates.forEach(d=>{const arr=list.filter(s=>s.d===d).sort(byTime);if(!arr.length)return;const max=d===addD(TODAY,1)?3:99;
+  h+=`<div style="background:#fff;margin-bottom:12px;padding-bottom:10px"><p class="sec">${when(d)}</p>${arr.slice(0,max).map(s=>sessRow(s,s.id===nid)).join('')}
+  ${arr.length>max?`<button class="row" style="font-size:14px;font-weight:700;justify-content:space-between" onclick="A.S.day='${d}';A.tab('sched')">${arr.length-max} sesi lainnya ${ic('chev',16,'#999',2)}</button>`:''}</div>`});
+ return h}
+
+const isAct=c=>!c.off&&!c.inv;
+const invRow=c=>`<div class="row" style="align-items:flex-start;cursor:default"><div style="flex-grow:1;min-width:0"><p class="nm" style="color:#888">${c.email}</p><p class="meta" style="color:#999">Undangan terkirim · belum daftar${q(1)}</p></div><span style="font-size:12px;font-weight:700;color:#999;border:1px dashed #bbb;border-radius:999px;padding:3px 9px;white-space:nowrap">Nonaktif</span></div>`;
+const invited=()=>DB.clients.filter(c=>c.inv);
+function clientRow(c){const st=stats(c);const nx=DB.sessions.filter(s=>s.c===c.id&&isFuture(s)).sort(byTime)[0];
+ return `<button class="row" onclick="A.go('client',{sel:'${c.id}'})" style="align-items:flex-start">
+ <div style="flex-grow:1;min-width:0"><p class="nm">${c.name}</p>
+  <p class="meta">${nx?when(nx.d)+', '+hh(nx.f)+' · '+nx.loc:'Belum ada sesi'+q(25)}</p>
+  <p class="meta">${st.done} selesai · ${st.sch} terjadwal${q(4)}</p>
+  ${c.note?`<p class="nt">${c.note}</p>`:''}</div>
+ <div style="display:flex;flex-direction:column;align-items:flex-end;min-width:44px">${st.left<=2?`<span style="font-size:12px;font-weight:700;background:#151515;color:#fff;border-radius:999px;padding:2px 7px">${st.left}</span>`:`<span style="font-size:24px;font-weight:800">${st.left}</span>`}<span style="font-size:11px;color:#777">sisa</span></div></button>`}
+
+const vLogin=()=>`<div class="col" style="padding:56px 24px 24px;gap:16px">
+ <h1 style="margin:0 0 16px;font-size:34px;font-weight:900;letter-spacing:-.02em">PowerHouse</h1>
+ <div class="f"><label>Email</label><input value="dimas@email.com"></div>
+ <div class="f"><label>Kata sandi</label><input type="password" value="rahasia123"></div>
+ <div style="margin-top:auto"><button class="pri" onclick="A.login()">Masuk</button><button class="ghost" onclick="A.S.scr='register';A.R()">Daftar akun baru</button><div style="text-align:center">${q(27)}</div></div></div>`;
+const vRegister=()=>`<div class="col" style="padding:12px 24px 24px;gap:16px"><div style="margin-left:-12px"><button class="icon" onclick="A.S.scr='login';A.R()">${ic('back')}</button></div>
+ <h1 style="margin:0 0 8px;font-size:26px;font-weight:800">Bikin akun${q(1)}</h1>
+ <div class="f"><label>Nama</label><input id="rn" value="${S.regName||''}"></div>
+ <div class="f"><label>Email</label><input></div>
+ <div class="f"><label>Kata sandi</label><input type="password"></div>
+ <div style="margin-top:auto"><button class="pri" onclick="A.S.regName=document.getElementById('rn').value;A.go('otp')">Daftar</button></div></div>`;
+const vOtp=()=>`<div class="col" style="padding:12px 24px 24px;gap:16px"><div style="margin-left:-12px"><button class="icon" onclick="A.back()">${ic('back')}</button></div>
+ <h1 style="margin:0;font-size:26px;font-weight:800">Kode dari email${q(27)}</h1>
+ <div style="display:flex;gap:8px">${[1,2,3,4,5,6].map(()=>'<input maxlength="1" style="width:48px;height:56px;border:1px solid #d6d6d6;border-radius:12px;text-align:center;font:700 22px Inter">').join('')}</div>
+ <button class="lnk">Kirim ulang kode</button>
+ <div style="margin-top:auto"><button class="pri" onclick="A.verify()">Verifikasi</button></div></div>`;
+A.login=()=>{S.fresh=false;DB=seedFull();setMode('coach')};
+A.verify=()=>{S.fresh=true;DB=seedFresh(S.regName);S.mode='coach';S.scr='home';S.tab='home';S.stack=[];A.toast('Klien, program, dan sesi contoh sudah dibuat')};
+
+function vHome(){const t=DB.sessions.filter(s=>s.d===TODAY);const done=t.filter(s=>s.in).length;
+ const act=DB.clients.filter(isAct).sort((a,b)=>a.joined<b.joined?1:-1);
+ return `<div class="col">
+ <div style="display:flex;align-items:center;gap:20px;padding:28px 20px 22px;border-bottom:1px solid #eee">
+  <div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:36px;font-weight:900;letter-spacing:-.02em">${done}/${t.length}</span><span style="font-size:13px;color:#666">sesi selesai hari ini${q(2)}</span></div></div>
+ <div class="scroll grey">${sessGroups(DB.sessions)}
+  <div style="background:#fff;padding-bottom:8px"><p class="sec">Klien aktif<span style="margin-left:8px;font-size:14px;font-weight:500;color:#666">${act.length}</span></p>${act.map(clientRow).join('')}${invited().map(invRow).join('')}
+  <button class="row" onclick="A.go('invite',{form:{email:''}})" style="gap:10px;font-size:16px;font-weight:700;border-top:1px solid #eee">${ic('plus',18,'#151515',2.5)}Tambah klien</button></div>
+ </div></div>${coachNav()}`}
+
+const vClients=()=>{const act=DB.clients.filter(isAct).sort((a,b)=>a.joined<b.joined?1:-1);const inv=invited();
+ return `<div class="col"><div class="scroll" style="padding-bottom:90px"><h1 class="h1">Klien${q(26)}</h1>${act.map(clientRow).join('')}
+ ${inv.length?`<div style="border-top:12px solid #f2f2f2"><p class="sec">Diundang<span style="margin-left:8px;font-size:14px;font-weight:500;color:#666">${inv.length}</span></p>${inv.map(invRow).join('')}</div>`:''}</div>
+ ${fab('Klien baru',"A.go('invite',{form:{email:''}})")}</div>${coachNav()}`};
+const vInvite=()=>`<div class="col" style="padding:12px 20px 20px">
+ <div style="margin-left:-8px"><button class="icon" onclick="A.back()">${ic('close')}</button></div>
+ <h1 style="margin:20px 0 28px;font-size:30px;font-weight:900;letter-spacing:-.02em">Klien baru</h1>
+ <div class="f"><label>Email klien</label><input id="ie" type="email" placeholder="nama@email.com" value="${S.form.email||''}"></div>
+ <div style="margin-top:auto"><button class="pri" onclick="A.invite()">Kirim undangan</button></div></div>`;
+A.invite=()=>{const e=(document.getElementById('ie').value||'').trim()||'klien.baru@email.com';DB.clients.push({id:'i'+Date.now(),name:'',email:e,inv:true,joined:TODAY,prior:0,left:0,note:''});A.back();A.toast('Undangan terkirim ke '+e)};
+
+function vClient(){const c=C(S.sel);const mine=DB.sessions.filter(s=>s.c===c.id).sort(byTime);
+ const nx=mine.filter(isFuture)[0];const past=mine.filter(s=>!isFuture(s)).reverse();const ms=c.ms;
+ const act=(k,label,on)=>`<button onclick="${on}" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-size:12px;font-weight:600;padding:0;width:80px"><span style="width:48px;height:48px;border-radius:50%;background:#f2f2f2;display:flex;align-items:center;justify-content:center">${ic(k,20,'#151515',2)}</span>${label}</button>`;
+ return `<div class="col"><div class="scroll grey">
+ <div class="sect" style="padding-top:12px;text-align:center">
+  <div style="display:flex;margin:0 -8px"><button class="icon" onclick="A.back()">${ic('back')}</button></div>
+  <p style="margin:16px 0 0;font-size:30px;font-weight:900;letter-spacing:-.02em">${c.name}</p>
+  <p style="margin:6px 0 0;font-size:15px;color:#666"><b style="color:#151515;font-size:20px">${c.left}</b> sesi tersisa</p>
+  <div style="display:flex;justify-content:center;gap:8px;margin-top:28px">
+   ${act('cal','Sesi baru',`A.S.form={c:'${c.id}',from:'client'};A.go('editor')`)}
+   ${act('pack','Atur paket',`A.S.form={left:${c.left}};A.sheet('left')`)}
+   ${act('flag','Status'+q(22),`A.sheet('status')`)}</div></div>
+ <div class="sect" style="padding-bottom:4px"><p class="gh">Sesi berikutnya</p><div style="margin:4px -20px 0">${nx?sessRow(nx,true):'<p class="meta" style="padding:12px 20px">Belum ada sesi</p>'}</div></div>
+ <div class="sect"><p class="gh">Progres${q(13)}</p>
+  ${ms?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px">
+   <div class="stat"><b>${fmt(ms.now)} ${ms.unit}</b><span>${ms.label.toLowerCase()} sekarang</span></div>
+   <div class="stat"><b>${ms.next} ${ms.unit}</b><span>milestone berikutnya</span></div>
+   <div class="stat"><b>${fmt((ms.now-ms.next).toFixed(1))} ${ms.unit}</b><span>lagi</span></div></div>
+   <div style="height:4px;background:#eee;margin-top:14px"><div style="height:4px;width:${(ms.start-ms.now)/(ms.start-ms.next)*100}%;background:#151515"></div></div>`:'<p class="meta" style="margin-top:8px">Belum ada milestone</p>'}</div>
+ <div class="sect"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="gh">Target besar${q(13)}</p>${c.big?`<span style="font-size:14px;font-weight:800">${c.big.by}</span>`:''}</div>
+  <p style="margin:8px 0 0;font-size:15px">${c.big?c.big.label:'<span style="color:#666">Belum ada target</span>'}</p></div>
+ <div class="sect" style="padding-bottom:4px"><p class="gh">Sesi sebelumnya<span class="m">${past.length}</span></p><div style="margin:4px -20px 0">${past.length?past.map(s=>sessRow(s)).join(''):'<p class="meta" style="padding:12px 20px">Belum ada</p>'}</div></div>
+ <div class="sect" style="margin-bottom:0"><p class="gh">Catatan${q(24)}</p><p style="margin:8px 0 0;font-size:15px;line-height:1.5">${c.note||'<span style="color:#666">Belum ada</span>'}</p></div>
+ </div></div>`}
+
+const vProgList=()=>`<div class="col"><h1 class="h1">Program</h1><div class="scroll" style="padding-bottom:90px">
+ ${DB.programs.map(p=>`<button class="row" onclick="A.openProg('${p.id}')" style="border-bottom:1px solid #f0f0f0;padding:16px 20px">
+  <div style="flex-grow:1"><p style="margin:0;font-size:16px;font-weight:700">${p.name}</p><p style="margin:2px 0 0;font-size:13px;color:#666">${p.pk.map(k=>K(k).name).join(' · ')}</p></div>${ic('chev',18,'#999',2)}</button>`).join('')}
+ </div>${fab('Program baru',"A.S.form={pid:null,name:'',notes:'',pk:[]};A.go('progEdit')")}</div>${coachNav()}`;
+A.openProg=id=>{const p=P(id);S.form={pid:p.id,name:p.name,notes:p.notes,pk:p.pk.slice()};A.go('progEdit')};
+
+const vProgEdit=()=>{const F=S.form;return `<div class="col">
+ <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #eee"><button class="icon" onclick="A.back()">${ic('close')}</button><span style="font-size:13px;color:#666">${F.pid?'Program':'Program baru'}</span><span style="width:40px"></span></div>
+ <div class="scroll grey">
+  <div class="sect"><input placeholder="Nama program" value="${F.name}" oninput="A.S.form.name=this.value" style="border:0;border-bottom:1px solid #ddd;padding:6px 0;font:800 24px Inter,sans-serif;color:#151515;width:100%"></div>
+  <div class="sect" style="padding-bottom:6px"><p class="gh">Menu latihan${q(6)}${q(9)}</p>
+   ${F.pk.map(k=>{const p=K(k);return `<button class="li" onclick="A.openPack('${k}')"><div style="flex:1"><p style="margin:0;font-size:15px;font-weight:700">${p.name}</p><p class="meta" style="margin-top:2px">${p.ex.map(e=>e.n).join(', ')}</p></div>${ic('chev',16,'#999',2)}</button>`}).join('')}
+   <button class="li" onclick="A.sheet('pickPack')" style="gap:10px;padding:18px 0;font-size:16px;font-weight:700">${ic('plus',18,'#151515',2.5)}Tambah menu latihan</button></div>
+  <div class="sect"><div class="f"><label>Catatan makan, aktivitas, tidur</label><textarea oninput="A.S.form.notes=this.value">${F.notes}</textarea></div></div>
+ </div><div class="bar"><button class="pri" onclick="A.saveProg()">Simpan program</button></div></div>`};
+A.openPack=k=>A.go('pack',{pk:JSON.parse(JSON.stringify(K(k)))});
+A.newPack=()=>{A.go('pack',{pk:{id:null,name:'',ex:[]}});A.toast('Draf program tersimpan')};
+A.saveProg=()=>{const F=S.form;if(F.pid)Object.assign(P(F.pid),{name:F.name,notes:F.notes,pk:F.pk});else DB.programs.push({id:'p'+Date.now(),name:F.name||'Program tanpa nama',notes:F.notes,pk:F.pk});A.back();A.toast('Program disimpan')};
+
+const vPack=()=>{const k=S.pk;return `<div class="col">
+ <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #eee"><button class="icon" onclick="A.back()">${ic('close')}</button><span style="font-size:13px;color:#666">Menu latihan${q(6)}</span><span style="width:40px"></span></div>
+ <div class="scroll grey">
+  <div class="sect"><input placeholder="Nama menu latihan" value="${k.name}" oninput="A.S.pk.name=this.value" style="border:0;border-bottom:1px solid #ddd;padding:6px 0;font:800 24px Inter,sans-serif;color:#151515;width:100%"></div>
+  ${k.ex.map((e,i)=>`<div class="sect" style="padding:14px 20px 6px;display:flex;flex-direction:column;gap:8px">
+   <div style="display:flex;align-items:center;gap:10px"><strong style="flex-grow:1;font-size:17px">${e.n}</strong><button class="icon" style="width:32px;height:32px" onclick="A.S.pk.ex.splice(${i},1);A.R()">${ic('close',16,'#777')}</button></div>
+   <div class="sg sh"><span>SET</span><span>KG${q(7)}</span><span></span></div>
+   ${e.s.map((w,j)=>`<div class="sg"><span style="font-size:14px;font-weight:700;color:#777">${j+1}</span><input inputmode="decimal" value="${fmt(w)}" style="height:40px;border:0;border-radius:8px;padding:0 10px;font:600 16px Inter,sans-serif;color:#151515;min-width:0;background:#f3f3f3"><button class="icon" style="width:32px;height:32px" onclick="A.S.pk.ex[${i}].s.splice(${j},1);A.R()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2.5"><path d="M5 12h14"></path></svg></button></div>`).join('')}
+   <button class="lnk" style="align-self:flex-start" onclick="A.S.pk.ex[${i}].s.push(A.S.pk.ex[${i}].s.slice(-1)[0]||0);A.R()">+ Set</button></div>`).join('')}
+  <button class="sect" onclick="A.sheet('addEx')" style="display:flex;align-items:center;gap:8px;height:56px;border:0;padding:0 20px;font-size:15px;font-weight:700;width:100%">${ic('plus',18,'#151515',2.5)}Tambah latihan${q(8)}</button>
+ </div><div class="bar"><button class="pri" onclick="A.savePack()">Simpan menu latihan</button></div></div>`};
+A.savePack=()=>{const k=S.pk;if(k.id)Object.assign(K(k.id),k);else{k.id='k'+Date.now();k.name=k.name||'Menu latihan tanpa nama';DB.packs.push(k)}A.back();if(S.form&&S.form.pk&&!S.form.pk.includes(k.id))S.form.pk.push(k.id);A.toast('Menu latihan disimpan')};
+
+const HPX=96;
+function vSched(){const base=addD('2026-12-06',(S.wk||0)*7);const days=[...Array(7)].map((_,i)=>addD(base,i));const list=mySessions();
+ const dayList=list.filter(s=>s.d===S.day);const nid=nextId(list);const isC=S.mode==='client';
+ const newF=(H)=>`A.S.form={d:'${S.day}',f:${H},t:${H+1}${isC?",c:'"+S.me+"'":''},from:'sched'};A.go('${isC?'cEditor':'editor'}')`;
+ let h=`<div class="col">
+ <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 12px 8px 20px;flex-shrink:0"><h1 style="margin:0;font-size:26px;font-weight:800">${BULAN[d2(S.day).getMonth()]}${q(23)}</h1><div style="display:flex"><button class="icon" onclick="A.S.wk=(A.S.wk||0)-1;A.S.day=A.addD(A.S.day,-7);A.R(true)">${ic('back',20)}</button><button class="icon" onclick="A.S.wk=(A.S.wk||0)+1;A.S.day=A.addD(A.S.day,7);A.R(true)">${ic('chev',20)}</button></div></div>
+ <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 12px 12px;border-bottom:1px solid #eee;flex-shrink:0">
+ ${days.map(d=>{const sel=d===S.day,has=list.some(s=>s.d===d);return `<button onclick="A.S.day='${d}';A.R(true)" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:4px 0"><span style="font-size:12px;color:#777">${HARI[d2(d).getDay()]}</span><span style="width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;background:${sel?'#151515':(d===TODAY?'#f2f2f2':'transparent')};color:${sel?'#fff':'#151515'}">${d2(d).getDate()}</span><span style="width:5px;height:5px;border-radius:50%;background:${has?'#151515':'transparent'}"></span></button>`}).join('')}</div>
+ <div class="scroll" id="tl"><div style="position:relative;height:${16*HPX}px;margin:8px 0 90px">`;
+ for(let H=6;H<=21;H++){const top=(H-6)*HPX;h+=`<div style="position:absolute;left:0;right:0;top:${top}px;display:flex;align-items:flex-start;gap:8px"><span style="width:48px;text-align:right;font-size:11px;color:#999;transform:translateY(-6px)">${hh(H)}</span><span style="flex:1;border-top:1px solid #f0f0f0;margin-right:20px"></span></div><button aria-label="Sesi baru ${hh(H)}" onclick="${newF(H)}" style="position:absolute;left:56px;right:20px;top:${top}px;height:${HPX}px;border:0;background:transparent;padding:0"></button>`}
+ dayList.forEach(s=>{const c=C(s.c);const nx=s.id===nid;h+=`<button onclick="A.go('${isC?'cSession':'session'}',{sel:'${s.id}'})" style="position:absolute;left:64px;right:20px;top:${(s.f-6)*HPX+1}px;height:${(s.t-s.f)*HPX-2}px;box-sizing:border-box;border:0;border-left:3px solid #151515;background:${nx?'#151515':'#f2f2f2'};color:${nx?'#fff':'#151515'};border-radius:0 10px 10px 0;padding:8px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;overflow:hidden;gap:1px">
+  <span style="display:flex;justify-content:space-between;gap:6px"><span style="font-size:15px;font-weight:700">${c.name}</span>${hadir(s)}</span>
+  <span style="font-size:12px;color:${nx?'#bdbdbd':'#666'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${hh(s.f)}–${hh(s.t)} · ${s.loc}</span>
+  <span style="font-size:12px;color:${nx?'#bdbdbd':'#666'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${progName(s)} · Sesi ke-${sessNum(s)}</span>
+  ${s.note?`<span style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.note}</span>`:''}</button>`});
+ if(S.day===TODAY)h+=`<div style="position:absolute;left:56px;right:20px;top:${(NOW-6)*HPX}px;height:2px;background:#e53935;z-index:2"></div>`;
+ h+=`</div></div>${fab('Sesi baru',newF(12))}</div>${isC?clientNav():coachNav()}`;return h}
+
+function vEditor(){const F=S.form;const isC=S.mode==='client';const fromClient=F.from==='client';const ed=!!F.id;
+ const dTxt=F.d?fdate(F.d)+' '+d2(F.d).getFullYear():'';const tTxt=F.f!=null?hh(F.f)+' – '+hh(F.t):'';
+ const ph=(v,p)=>v?`<span class="gv">${v}</span>`:`<span class="gv" style="color:#888">${p}</span>`;
+ const month=()=>{const off=(d2('2026-12-01').getDay()+6)%7;let cells='';for(let i=0;i<off;i++)cells+='<span></span>';for(let n=1;n<=31;n++){const iso='2026-12-'+String(n).padStart(2,'0');const sel=F.d===iso;cells+=`<button onclick="A.S.form.d='${iso}';A.S.open=null;A.R()" style="height:36px;border:0;border-radius:18px;font-size:14px;font-weight:${sel||iso===TODAY?700:400};background:${sel?'#151515':'transparent'};color:${sel?'#fff':'#151515'}">${n}</button>`}
+  return `<div class="gp" style="padding:4px 20px 12px 64px"><div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 8px"><p style="margin:0;font-size:14px;font-weight:700">Desember 2026</p><div style="display:flex"><button class="icon" style="width:36px;height:36px">${ic('back',18,'#ccc')}</button><button class="icon" style="width:36px;height:36px">${ic('chev',18)}</button></div></div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:#888"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;margin-top:4px">${cells}</div></div>`};
+ const times=()=>`<div class="gp" style="max-height:220px;overflow-y:auto">${[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(H=>`<button class="gopt" style="font-weight:${F.f===H?700:400}" onclick="A.S.form.f=${H};A.S.form.t=${H+1};A.S.open=null;A.R()">${hh(H)} – ${hh(H+1)}</button>`).join('')}</div>`;
+ const list=(arr,key)=>`<div class="gp">${arr.map(([v,l])=>`<button class="gopt" style="font-weight:${F[key]===v?700:400}" onclick="A.S.form.${key}='${v}';A.S.open=null;A.R()">${l}</button>`).join('')}</div>`;
+ const title=isC?'Booking sesi':(ed?'Ubah sesi':'Sesi baru');
+ return `<div class="col" style="background:#fff">
+ <div style="display:flex;align-items:center;padding:10px 12px;flex-shrink:0"><button class="icon" onclick="A.back()">${ic('close')}</button></div>
+ <div class="scroll"><p style="margin:0;padding:4px 20px 16px 64px;font-size:24px;font-weight:800">${title}${isC?q(16):''}</p>
+ ${isC?'':(fromClient||ed?`<div class="gr">${grIc('person')}<span class="gv" style="font-weight:700">${C(F.c).name}</span></div>`:`<button class="gr" onclick="A.tg('c')">${grIc('person')}${ph(F.c&&C(F.c).name,'Pilih klien')}</button>${S.open==='c'?list(DB.clients.filter(isAct).map(c=>[c.id,c.name]),'c'):''}`)}
+ <div class="gsep"></div>
+ <button class="gr" onclick="A.tg('d')">${grIc('clock')}${ph(dTxt,'Pilih tanggal')}</button>${S.open==='d'?month():''}
+ <button class="gr" onclick="A.tg('t')" style="padding-top:0"><span style="width:24px"></span>${ph(tTxt,'Pilih jam')}</button>${S.open==='t'?times():''}
+ <div class="gsep"></div>
+ <button class="gr" onclick="A.sheet('pickLoc')">${grIc('pin')}${ph(F.loc,'Pilih lokasi')}</button>
+ <div class="gsep"></div>
+ ${fromClient?`<button class="gr" onclick="A.tg('k')">${grIc('prog')}${ph(F.k&&K(F.k).name,'Pilih menu latihan')}${q(5)}</button>${S.open==='k'?list(DB.packs.map(k=>[k.id,k.name]),'k'):''}`
+  :`<button class="gr" onclick="A.tg('p')">${grIc('prog')}${ph(F.p&&P(F.p).name,'Pilih program')}${q(5)}</button>${S.open==='p'?list(DB.programs.map(p=>[p.id,p.name]),'p'):''}`}
+ ${fromClient?'':`<div class="gsep"></div><div class="gr" style="align-items:flex-start;padding-top:14px">${grIc('note')}<textarea placeholder="Catatan kondisi klien" oninput="A.S.form.note=this.value" style="flex:1;border:0;outline:none;font:16px Inter;resize:none;height:80px;padding:0">${F.note||''}</textarea></div>`}
+ </div><div class="bar"><button class="pri" onclick="A.saveSess()">Simpan</button></div></div>`}
+A.saveSess=()=>{const F=S.form;if(!F.c){A.toast('Pilih klien dulu');return}
+ if(F.id)Object.assign(SS(F.id),{d:F.d,f:F.f,t:F.t,loc:F.loc,p:F.p,note:F.note});
+ else DB.sessions.push({id:'n'+Date.now(),c:F.c,d:F.d||TODAY,f:F.f!=null?F.f:12,t:F.t!=null?F.t:13,loc:F.loc||'–',p:F.p||null,k:F.k||null,note:F.note||'',in:false});
+ A.back();A.toast('Sesi disimpan')};
+
+function vSession(){const s=SS(S.sel),c=C(s.c),m=s.m;
+ return `<div class="col">${backBtn(`<button class="lnk" style="margin-left:auto;padding:0 8px" onclick="A.S.form=Object.assign({},A.SS('${s.id}'),{from:'sched'});A.go('editor')">Ubah</button>`)}
+ <div class="scroll grey">
+  <div class="sect" style="padding-top:8px"><p style="margin:0;font-size:14px;color:#666">${when(s.d)}, ${hh(s.f)}–${hh(s.t)} · ${s.loc}</p>
+   <h1 style="margin:2px 0 2px;font-size:26px;font-weight:800">${c.name}</h1>
+   <p style="margin:0;font-size:14px;color:#666">${progName(s)} · Sesi ke-${sessNum(s)}${q(3)}</p>
+   <p style="margin:12px 0 0">${s.in?'<span style="font-size:14px;font-weight:700">✓ Hadir</span>':'<span style="font-size:14px;color:#777">Belum check-in</span>'}</p></div>
+  <div class="sect"><p class="gh">Catatan kondisi</p><p style="margin:8px 0 0;font-size:15px;line-height:1.5">${s.note||'<span style="color:#666">Belum ada</span>'}</p></div>
+  <div class="sect"><p class="gh">Ukuran badan<span class="m">dari klien</span>${q(10)}</p>
+   ${m?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px"><div class="stat"><b>${fmt(m.w)} kg</b><span>berat</span></div><div class="stat"><b>${fmt(m.fat)} kg</b><span>lemak</span></div><div class="stat"><b>${fmt(m.mus)} kg</b><span>otot</span></div></div>`:'<p class="meta" style="margin-top:8px">Belum diisi klien</p>'}</div>
+  <div class="sect" style="margin-bottom:0"><button class="lnk" style="color:#c62828" onclick="A.sheet('del')">Hapus sesi</button>${q(31)}</div>
+ </div>${s.in?'':`<div class="bar"><button class="pri" onclick="A.sheet('wa')">Ingatkan check-in via WhatsApp</button></div>`}</div>`}
+
+function vMe(){const k=DB.coach,t=k.totals;const own=S.mode==='coach';const pub=!own;
+ const first=k.name.split(' ');
+ return `<div class="col"><div class="scroll" style="position:relative">
+ <div style="position:relative;height:276px;background:linear-gradient(180deg,#9a9a9a 0%,#2a2a2a 100%)">
+  <div style="position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between">
+   ${pub&&S.stack.length?`<button class="icon" onclick="A.back()" style="background:rgba(255,255,255,.95);border-radius:18px;width:36px;height:36px">${ic('back',18)}</button>`:'<span></span>'}
+   <div style="display:flex;gap:8px">${own?`<button onclick="A.toast('Ganti foto')" style="height:36px;padding:0 12px;border-radius:18px;border:0;background:#fff;font-size:13px;font-weight:700">Ubah foto</button>`:''}
+   <button onclick="A.toast('Bagikan ke media sosial')" style="height:36px;padding:0 12px;border-radius:18px;border:0;background:#fff;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700">${ic('share',16,'#151515',2)}Bagikan</button></div></div>
+  <p style="position:absolute;top:96px;left:0;right:0;margin:0;text-align:center;font-size:11px;color:#ddd;font-weight:600">FOTO COACH</p>
+  <div style="position:absolute;left:20px;right:20px;bottom:20px;color:#fff"><h1 style="margin:0;font-size:40px;font-weight:900;line-height:1;letter-spacing:-.02em">${first[0]}${first[1]?'<br>'+first.slice(1).join(' '):''}</h1></div></div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px 0">${k.spec.map(x=>`<span class="chip">${x}</span>`).join('')}${own?`<button class="chip" style="background:#fff;border:1px dashed #bbb" onclick="A.sheet('addSpec')">+ Spesialisasi</button>`:''}</div>
+ <p style="margin:10px 20px 0;font-size:12px;color:#555;line-height:1.6">${k.certs.filter(c=>own||c.v).map(c=>`${c.n} ${c.v?'✓':'<span style="color:#999">· menunggu verifikasi</span>'}`).join('  ·  ')}${own?`  ·  <button class="lnk" style="height:auto;font-size:12px" onclick="A.S.form={};A.sheet('addCert')">+ Sertifikasi</button>${q(20)}`:''}</p>
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 20px 0">
+  <div><p style="margin:0;font-size:26px;font-weight:800">${t.sessions}</p><p style="margin:0;font-size:12px;color:#666">sesi selesai</p></div>
+  <div style="border-left:1px solid #eee;padding-left:14px"><p style="margin:0;font-size:26px;font-weight:800">${t.grad}</p><p style="margin:0;font-size:12px;color:#666">klien lulus</p></div></div>
+ <div style="margin:16px 20px 0;position:relative;overflow:hidden;background:#151515;color:#fff;border-radius:24px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px">
+  <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" style="position:absolute;top:0;left:0;opacity:.5"><circle cx="300" cy="30" r="5" fill="#fff"></circle><circle cx="330" cy="70" r="3" fill="#aaa"></circle><rect x="270" y="58" width="12" height="4" rx="2" fill="#fff" transform="rotate(30 276 60)"></rect><rect x="320" y="20" width="14" height="4" rx="2" fill="#888" transform="rotate(-25 327 22)"></rect><circle cx="250" cy="20" r="3" fill="#888"></circle><circle cx="345" cy="120" r="4" fill="#fff"></circle></svg>
+  <p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#bbb;position:relative">Bareng Coach ${first[0]}</p>
+  <div style="position:relative"><p style="margin:0;font-size:76px;font-weight:900;line-height:.9;letter-spacing:-.04em">${t.fat}<span style="font-size:32px;letter-spacing:0"> kg</span></p><p style="margin:6px 0 0;font-size:21px;font-weight:800">lemak terbakar</p></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative">
+   <div style="background:#2a2a2a;border-radius:14px;padding:12px 10px"><p style="margin:0;font-size:22px;font-weight:900">+${t.muscle}<span style="font-size:13px"> kg</span></p><p style="margin:2px 0 0;font-size:12px;color:#bbb">otot</p></div>
+   <div style="background:#2a2a2a;border-radius:14px;padding:12px 10px"><p style="margin:0;font-size:22px;font-weight:900">${t.weight}<span style="font-size:13px"> kg</span></p><p style="margin:2px 0 0;font-size:12px;color:#bbb">berat turun</p></div></div>
+  <p style="margin:0;position:relative">${q(11)}${q(12)}${q(29)}</p></div>
+ <div style="padding:28px 0 0;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px"><h2 class="h">Hasil klien</h2>${own?`<button class="lnk" onclick="A.sheet('addBA')">+ Tambah</button>`:''}</div>
+  <div style="display:flex;gap:12px;overflow-x:auto;padding:0 20px">${k.ba?[...Array(k.ba)].map(()=>`<div style="flex:0 0 220px;display:flex;gap:4px;height:180px"><div class="ph" style="flex:1;border-radius:12px 0 0 12px">SEBELUM</div><div class="ph" style="flex:1;border-radius:0 12px 12px 0;background:#bdbdbd">SESUDAH</div></div>`).join(''):'<p class="meta">Belum ada</p>'}</div></div>
+ <div style="padding:28px 20px 0"><h2 class="h">Testimoni${q(19)}</h2>${k.testi.length?k.testi.map(x=>`<p style="margin:0;padding:14px 0;border-bottom:1px solid #eee;font-size:15px;line-height:1.5">“${x}”</p>`).join(''):'<p class="meta" style="margin-top:8px">Belum ada</p>'}</div>
+ <div style="padding:28px 20px ${own?'20px':'110px'};display:flex;flex-direction:column;gap:12px"><h2 class="h">Latihan di${q(30)}</h2><div class="ph" style="height:120px;border-radius:16px;background:#e4e4e4">PETA</div>
+  ${k.gyms.map(g=>`<p style="margin:0;font-size:15px;font-weight:600">${g}</p>`).join('')}${own?`<button class="lnk" onclick="A.toast('Pilih lokasi gym')">+ Tambah lokasi gym</button>`:''}</div>
+ ${own?`<div style="border-top:8px solid #f2f2f2"><button class="row" style="justify-content:space-between;height:56px" onclick="A.sheet('phone')"><span style="font-size:15px;font-weight:600">Nomor WhatsApp</span><span style="font-size:14px;color:#666;display:flex;align-items:center;gap:6px">${k.phone||'Belum diisi'}${ic('chev',16,'#999',2)}</span></button></div>`:''}
+ </div>${pub&&S.stack.length?`<div class="bar"><button class="pri" onclick="A.toast('Membuka WhatsApp coach')">Chat via WhatsApp</button></div>`:''}</div>${own?coachNav():(S.stack.length?'':clientNav())}`}
+
+function vCHome(){const me=C(S.me),ms=me.ms;const mine=DB.sessions.filter(s=>s.c===S.me);const ts=mine.find(s=>s.d===TODAY);
+ const act=(k,label,on)=>`<button onclick="${on}" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-size:12px;font-weight:600;padding:0;width:96px"><span style="width:48px;height:48px;border-radius:50%;background:#f2f2f2;display:flex;align-items:center;justify-content:center">${ic(k,20,'#151515',2)}</span>${label}</button>`;
+ const ciOn=ts?(ts.in?`A.go('cSession',{sel:'${ts.id}'});A.toast('Sudah check-in')`:`A.go('cSession',{sel:'${ts.id}'});A.sheet('checkin')`):"A.toast('Tidak ada sesi hari ini')";
+ return `<div class="col"><div class="scroll grey">
+ <div class="sect">
+  <div style="display:flex;align-items:center;gap:10px"><div class="av" style="width:36px;height:36px;font-size:12px">${ini(DB.coach.name)}</div><div><p style="margin:0;font-size:15px;font-weight:700">Coach ${DB.coach.name.split(' ')[0]}</p><p style="margin:0;font-size:12px;color:#777">${me.left} sesi tersisa</p></div></div>
+  <p style="margin:20px 0 0;font-size:14px;color:#666">Milestone berikutnya · ${ms.label.toLowerCase()} ${ms.next} ${ms.unit}${q(13)}</p>
+  <p style="margin:2px 0 0;font-size:28px;font-weight:900;line-height:1.15">Tinggal ${fmt((ms.now-ms.next).toFixed(1))} kg lagi. Terus gas!</p>
+  <div style="height:4px;background:#eee;margin-top:14px"><div style="height:4px;width:${(ms.start-ms.now)/(ms.start-ms.next)*100}%;background:#151515"></div></div></div>
+ <div class="sect" style="display:flex;justify-content:space-around;padding:16px 8px">
+  ${act('check','Check-in',ciOn)}${act('cal','Booking sesi',"A.S.form={d:A.TODAY,f:12,t:13,c:A.S.me,from:'sched'};A.go('cEditor')")}${act('scale','Update ukuran'+q(18),ts?`A.go('cSession',{sel:'${ts.id}'})`:"A.toast('Tidak ada sesi hari ini')")}</div>
+ ${sessGroups(mine,true)}
+ </div></div>${clientNav()}`}
+
+function vCSession(){const s=SS(S.sel),m=s.m;
+ return `<div class="col">${backBtn()}<div class="scroll grey">
+ <div class="sect" style="padding-top:8px">
+  <div style="display:flex;align-items:center;gap:10px"><div class="av" style="width:36px;height:36px;font-size:12px">${ini(DB.coach.name)}</div><div><p style="margin:0;font-size:15px;font-weight:700">Coach ${DB.coach.name.split(' ')[0]}</p><p style="margin:0;font-size:12px;color:#777">Sesi ke-${sessNum(s)}</p></div></div>
+  <p style="margin:20px 0 0;font-size:14px;color:#666">${when(s.d)} · ${hh(s.f)}–${hh(s.t)} · ${s.loc}</p>
+  <p style="margin:2px 0 0;font-size:28px;font-weight:900">${progName(s)||'–'}</p></div>
+ <div class="sect"><p class="gh">Catatan kondisi</p><p style="margin:8px 0 0;font-size:15px;line-height:1.5">${s.note||'<span style="color:#666">Belum ada</span>'}</p></div>
+ <div class="sect" style="margin-bottom:0"><p class="gh">Ukuran badan${q(10)}</p>
+  ${m?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px"><div class="stat"><b>${fmt(m.w)} kg</b><span>berat</span></div><div class="stat"><b>${fmt(m.fat)} kg</b><span>lemak</span></div><div class="stat"><b>${fmt(m.mus)} kg</b><span>otot</span></div></div>`
+  :`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px"><div class="f"><label>Berat (kg)</label><input id="mw" inputmode="decimal"></div><div class="f"><label>Lemak (kg)</label><input id="mf" inputmode="decimal" placeholder="–"></div><div class="f"><label>Otot (kg)</label><input id="mm" inputmode="decimal" placeholder="–"></div></div>
+   <button class="lnk" style="margin-top:4px" onclick="A.saveMeas('${s.id}')">Simpan ukuran</button>`}</div>
+ </div><div class="bar">${s.in?'<div class="pri" style="display:flex;align-items:center;justify-content:center;background:#e8e8e8;color:#151515">✓ Sudah check-in</div>':`<button class="pri" onclick="A.sheet('checkin')">Check-in</button>`}<div style="text-align:center;margin-top:4px">${q(15)}</div></div></div>`}
+A.saveMeas=id=>{const v=x=>+(document.getElementById(x).value.replace(',','.')||0);SS(id).m={w:v('mw'),fat:v('mf'),mus:v('mm')};A.toast('Ukuran disimpan')};
+
+const vFind=()=>{const loc=S.findLoc;return `<div class="col"><div class="scroll">
+ <h1 class="h1">Cari coach</h1>
+ <button class="gr" onclick="A.S.findLoc='lokasi kamu';A.R()">${grIc('pin')}<span class="gv">Lokasi saya</span></button>
+ <button class="gr" onclick="A.sheet('city')">${grIc('flag')}<span class="gv">Pilih kota</span></button>
+ <button class="gr" onclick="A.sheet('gym')">${grIc('person')}<span class="gv">Pilih gym</span></button>
+ ${loc?`<div style="border-top:8px solid #f2f2f2"><p class="sec" style="font-size:15px">Dalam 25 km dari ${loc}${q(21)}</p>
+ ${[{n:'Dimas Pratama',sp:['Turun berat badan','Kekuatan'],ct:'BNSP Pelatih Kebugaran ✓ · ACE ✓',s:312},{n:'Laras Wibowo',sp:['Pilates','Postur'],ct:'BNSP Pelatih Kebugaran ✓',s:188},{n:'Yoga Santika',sp:['Hipertrofi'],ct:'NASM CPT ✓',s:97}].map(x=>`<button class="row" style="align-items:flex-start;border-bottom:1px solid #f0f0f0;padding:16px 20px" onclick="A.go('pub')">
+  <div class="ph" style="width:64px;height:64px;border-radius:12px;flex-shrink:0">FOTO</div>
+  <div style="flex-grow:1"><p style="margin:0;font-size:16px;font-weight:700">${x.n}</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${x.sp.map(p=>`<span class="chip" style="font-size:12px;padding:5px 10px">${p}</span>`).join('')}</div><p class="meta" style="font-size:12px">${x.ct}</p><p style="margin:2px 0 0;font-size:13px"><b>${x.s}</b> sesi selesai</p></div>${ic('chev',18,'#999',2)}</button>`).join('')}</div>`:''}
+ </div></div>${clientNav()}`};
+
+const vCMe=()=>{const me=C(S.me);const hist=DB.sessions.filter(s=>s.c===S.me&&s.m).sort(byTime).reverse();const cur=hist[0]&&hist[0].m;
+ return `<div class="col"><div class="scroll grey">
+ <div class="sect" style="padding-top:24px"><h1 style="margin:0 0 16px;font-size:26px;font-weight:800">Profil saya</h1><div class="f"><label>Nama</label><input value="${me.name}"></div></div>
+ <div class="sect"><p class="gh">Ukuran sekarang${q(10)}</p>${cur?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px"><div class="stat"><b>${fmt(cur.w)} kg</b><span>berat</span></div><div class="stat"><b>${fmt(cur.fat)} kg</b><span>lemak</span></div><div class="stat"><b>${fmt(cur.mus)} kg</b><span>otot</span></div></div>`:'<p class="meta" style="margin-top:8px">Belum ada</p>'}</div>
+ <div class="sect" style="padding-bottom:4px"><p class="gh">Riwayat ukuran<span class="m">${hist.length}</span></p><div style="margin-top:4px">${hist.map(s=>`<div class="li" style="cursor:default"><p style="flex:1;margin:0;font-size:15px;font-weight:700">${when(s.d)}</p><span style="font-size:13px;color:#555">${fmt(s.m.w)} · ${fmt(s.m.fat)} · ${fmt(s.m.mus)} kg</span></div>`).join('')}</div></div>
+ <div class="sect" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center"><p class="gh">Coach</p><span style="font-size:15px;font-weight:600">${DB.coach.name}</span></div>
+ </div></div>${clientNav()}`};
+
+function vSheet(){const x=S.sheet;if(!x)return'';let h='';
+ const opt=(label,on)=>`<button class="opt" onclick="${on}">${label}<span style="font-size:20px;color:#999">›</span></button>`;
+ if(x==='left')h=`<h2>Atur paket · ${C(S.sel).name.split(' ')[0]}</h2><div style="display:flex;align-items:center;justify-content:space-between;padding:16px 0"><div><p style="margin:0;font-size:40px;font-weight:900;line-height:1">${S.form.left}</p><p style="margin:4px 0 0;font-size:14px;color:#666">sesi tersisa${q(4)}</p></div><div style="display:flex;gap:12px"><button onclick="A.S.form.left=Math.max(0,A.S.form.left-1);A.R()" style="width:52px;height:52px;border-radius:50%;border:0;background:#f2f2f2;font-size:24px;font-weight:600">−</button><button onclick="A.S.form.left++;A.R()" style="width:52px;height:52px;border-radius:50%;border:0;background:#f2f2f2;font-size:24px;font-weight:600">+</button></div></div><button class="pri" onclick="A.C(A.S.sel).left=A.S.form.left;A.S.sheet=null;A.toast('Sisa sesi disimpan')">Simpan</button>`;
+ if(x==='status')h=`<h2>Ubah status ${C(S.sel).name.split(' ')[0]}${q(22)}</h2>${opt('Lulus',"A.C(A.S.sel).off='grad';A.back();A.toast('Klien lulus')")}${opt('Nonaktifkan',"A.C(A.S.sel).off='off';A.back();A.toast('Klien dinonaktifkan')")}<button class="ghost" onclick="A.close()">Batal</button>`;
+ if(x==='pickPack')h=`<h2>Menu latihan</h2>${DB.packs.filter(p=>!S.form.pk.includes(p.id)).map(p=>`<button class="opt" style="flex-direction:column;align-items:flex-start;gap:4px;padding:16px 0" onclick="A.S.form.pk.push('${p.id}');A.close()"><span>${p.name}</span><span style="font-size:13px;font-weight:400;color:#666">${p.ex.map(e=>e.n).join(', ')}</span></button>`).join('')}<button class="opt" style="justify-content:flex-start;gap:10px;border-bottom:0;padding:18px 0" onclick="A.S.sheet=null;A.newPack()">${ic('plus',18,'#151515',2.5)}Buat menu latihan baru</button>`;
+ if(x==='pickLoc')h=`<h2>Lokasi</h2><div class="f"><input placeholder="Cari tempat"></div>${['Kemang Fitness','Senayan City Gym','Taman Suropati'].map(l=>opt(l,`A.S.form.loc='${l}';A.close()`)).join('')}<p style="margin:4px 0 0;font-size:11px;color:#999;text-align:right">Google Maps</p>`;
+ if(x==='addEx')h=`<h2>Tambah latihan${q(8)}</h2><div class="f"><input id="exn" placeholder="Nama latihan"></div><button class="pri" style="margin-top:8px" onclick="A.S.pk.ex.push({n:document.getElementById('exn').value||'Latihan baru',s:[0]});A.close()">Tambah</button>`;
+ if(x==='wa')h=`<h2>Ingatkan check-in${q(14)}</h2><div style="background:#f2f2f2;border-radius:14px;padding:14px;font-size:15px;line-height:1.5;color:#666">Isi pesan bawaan belum ada di PRD<br><span style="color:#151515;font-weight:600">[link check-in]</span></div><button class="pri" style="margin-top:8px" onclick="A.S.sheet=null;A.toast('Membuka WhatsApp')">Kirim lewat WhatsApp</button>`;
+ if(x==='del')h=`<h2>Hapus sesi ${C(SS(S.sel).c).name.split(' ')[0]}, ${when(SS(S.sel).d)} ${hh(SS(S.sel).f)}?</h2><button class="pri" style="background:#c62828" onclick="A.delSess()">Hapus</button><button class="ghost" onclick="A.close()">Batal</button>`;
+ if(x==='checkin')h=`<h2>Check-in sesi ini?</h2><p style="margin:0 0 8px;font-size:15px;color:#555">${when(SS(S.sel).d)} · ${hh(SS(S.sel).f)} · ${SS(S.sel).loc}</p><button class="pri" onclick="A.SS(A.S.sel).in=true;A.S.sheet=null;A.toast('Check-in tercatat')">Check-in</button><button class="ghost" onclick="A.close()">Batal</button>`;
+ if(x==='addSpec')h=`<h2>Spesialisasi</h2><div class="f"><input id="spn"></div><button class="pri" style="margin-top:8px" onclick="A.DB().coach.spec.push(document.getElementById('spn').value||'Spesialisasi');A.close()">Tambah</button>`;
+ if(x==='addCert'){const names=['BNSP Pelatih Kebugaran','ACE Personal Trainer','NASM CPT'];const ci=S.form&&S.form.cert!=null?S.form.cert:-1;h=`<h2>Tambah sertifikasi${q(20)}</h2>${names.map((n,i)=>`<button class="opt" style="font-weight:${ci===i?800:600}" onclick="A.S.form.cert=${i};A.R()">${n}<span>${ci===i?'●':'○'}</span></button>`).join('')}<div class="ph" style="height:110px;border-radius:14px;background:#f2f2f2;margin-top:8px;font-size:13px">+ FOTO SERTIFIKAT</div><button class="pri" style="margin-top:8px" onclick="A.DB().coach.certs.push({n:${JSON.stringify(names).replace(/"/g,"'")}[Math.max(0,A.S.form.cert||0)],v:false});A.S.sheet=null;A.toast('Menunggu verifikasi')">Kirim untuk verifikasi</button>`}
+ if(x==='addBA')h=`<h2>Hasil klien</h2><div style="display:flex;gap:4px;height:200px"><div class="ph" style="flex:1;border-radius:12px 0 0 12px;background:#f2f2f2">+ SEBELUM</div><div class="ph" style="flex:1;border-radius:0 12px 12px 0;background:#e6e6e6">+ SESUDAH</div></div><button class="pri" style="margin-top:8px" onclick="A.DB().coach.ba++;A.close()">Simpan</button>`;
+ if(x==='phone')h=`<h2>Nomor WhatsApp</h2><div class="f"><input value="${DB.coach.phone}" inputmode="tel"></div><button class="pri" style="margin-top:8px" onclick="A.close()">Simpan</button>`;
+ if(x==='city')h=`<h2>Pilih kota</h2>${['Jakarta Selatan','Jakarta Pusat','Tangerang Selatan','Bandung','Surabaya'].map(c=>opt(c,`A.S.findLoc='${c}';A.close()`)).join('')}`;
+ if(x==='gym')h=`<h2>Pilih gym</h2><div class="f"><input placeholder="Cari gym"></div>${['Kemang Fitness','Senayan City Gym'].map(c=>opt(c,`A.S.findLoc='${c}';A.close()`)).join('')}`;
+ return `<div class="dim" onclick="A.close()"></div><div class="sheet"><div class="grab"></div>${h}</div>`}
+A.delSess=()=>{DB.sessions=DB.sessions.filter(s=>s.id!==S.sel);S.sheet=null;A.back();A.toast('Sesi dihapus')};
+
+const R=A.R=(resetScroll)=>{const el=document.querySelector('#phone .scroll');const keep=el&&!resetScroll?el.scrollTop:0;let v;
+ if(S.mode==='auth')v=({login:vLogin,register:vRegister,otp:vOtp}[S.scr]||vLogin)();
+ else if(S.mode==='coach')v=({home:vHome,prog:vProgList,clients:vClients,sched:vSched,me:vMe,client:vClient,invite:vInvite,progEdit:vProgEdit,pack:vPack,editor:vEditor,session:vSession}[S.scr]||vHome)();
+ else v=({home:vCHome,find:vFind,sched:vSched,me:vCMe,cEditor:vEditor,editor:vEditor,cSession:vCSession,session:vCSession,pub:vMe}[S.scr]||vCHome)();
+ document.getElementById('phone').innerHTML=v+vSheet()+(S.toast?`<div class="toast">${S.toast}</div>`:'');
+ ['auth','coach','client'].forEach(m=>document.getElementById('m-'+m).classList.toggle('on',S.mode===m));
+ const ne=document.querySelector('#phone .scroll');if(ne){if(S.scr==='sched'&&resetScroll){const fs=mySessions().filter(s=>s.d===S.day).map(s=>s.f);ne.scrollTop=Math.max(0,(Math.min(...fs,9)-6.4)*HPX)}else ne.scrollTop=keep}};
+(()=>{const h=location.hash.slice(1).split('/');if(!h[0])return;S.mode=h[0];S.scr=h[1]||'home';S.tab=S.scr;if(h[2])S.sel=h[2];
+ if(h[1]==='progEdit'){const p=DB.programs[0];S.form={pid:p.id,name:p.name,notes:p.notes,pk:p.pk.slice()}}
+ if(h[1]==='pack')S.pk=JSON.parse(JSON.stringify(DB.packs[0]));
+ if(h[1]==='editor'||h[1]==='cEditor')S.form={d:TODAY,f:12,t:13,c:h[0]==='client'?'andre':null,from:'sched'};
+ if(h[3]){S.sheet=h[3];if(h[3]==='left')S.form={left:12}}})();
+R(true);
+}
+</script>
+</body>
+</html>
