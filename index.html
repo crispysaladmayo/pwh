@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PowerHouse prototype</title>
+<meta name="claude:search" content="Clickable phone prototype of PowerHouse, an app for personal trainers to manage clients, sessions, programs and body measurements. Screens are in Indonesian in a clean black and white style, with a side panel of open design questions. Includes sign-up and login with email and a 6-digit PIN.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Visual language copied from coachapp/mocks/Prototype.dc.html (Coach App · prototipe v3) */
@@ -46,6 +47,7 @@ input,textarea{font-family:Inter,sans-serif}
 .bar{padding:12px 20px 20px;border-top:1px solid #eee;flex-shrink:0;background:#fff}
 .sg{display:grid;grid-template-columns:28px 1fr 1fr 32px;gap:8px;align-items:center;font-size:15px;padding:5px 0}
 .sh{font-size:11px;color:#777;font-weight:600;padding:0 0 2px}
+.sg input::placeholder{color:#bdbdbd}
 .sect{background:#fff;padding:26px 20px;margin-bottom:12px}
 /* partitions: .grp = a group (white, 20px grey band below). Inside a group, days/sub-parts split by a hairline + .dayh label */
 .grp{background:#fff;margin-bottom:20px;padding-bottom:10px}
@@ -72,6 +74,16 @@ input,textarea{font-family:Inter,sans-serif}
 .meta{margin:2px 0 0;font-size:14px;color:#666;line-height:1.45}.nt{margin:6px 0 0;font-size:14px;line-height:1.45}.t2{color:#888}
 .nm{margin:0;font-size:16px;font-weight:700}
 .stat b{display:block;font-size:24px;font-weight:800}.stat span{display:block;font-size:12px;color:#777;margin-top:2px}
+/* narrow screens: phone first, full width; pills compact; questions below */
+@media(max-width:820px){
+.wrap{flex-direction:column;align-items:stretch;padding:0;gap:0}
+.phone{width:100%;height:100dvh;box-shadow:none}
+.side{width:100%;padding:14px 14px 28px}
+.side h1,.side>div:not(.mode):not(.qs){display:none}
+.mode{margin:0 0 12px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+.mode button{flex:0 0 auto;height:34px;padding:0 14px;white-space:nowrap;font-size:13px}
+.qs{max-height:none}
+}
 /* clean viewer build: phone only */
 .side,.q{display:none!important}
 .wrap{min-height:100vh;align-items:center}
@@ -88,6 +100,8 @@ input,textarea{font-family:Inter,sans-serif}
       <button id="m-auth" onclick="setMode('auth')">Daftar / Masuk</button>
       <button id="m-coach" onclick="setMode('coach')">Coach</button>
       <button id="m-client" onclick="setMode('client')">Klien</button>
+      <button onclick="A.openInvite()">Buka link undangan</button>
+      <button onclick="A.demoInvite()">Undangan untuk akun lama</button>
     </div>
     <div class="qs">
       <h2>Pertanyaan terbuka</h2>
@@ -125,7 +139,7 @@ const QS=[
  '✓ Catatan klien hanya untuk coach, klien tidak melihatnya.',
  '✓ Beranda coach punya bagian klien yang belum punya sesi.',
  '✓ Halaman Klien = daftar yang sama, termasuk diundang dan lulus.',
- '✓ Lupa kata sandi: email, kode 6 digit, kata sandi baru.',
+ '✓ Lupa PIN: email, kode 6 digit, PIN baru (CR-002).',
  'Diulang: saat coach baru daftar, aplikasi langsung membuat 1 klien, 1 program, dan 1 sesi contoh supaya layar tidak kosong. Perlu label "Contoh" supaya coach tahu itu bukan data asli? Dan boleh dihapus?',
  'Diulang: PRD minta 5 angka di layar pertama profil coach (sesi selesai, klien lulus, lemak terbakar, otot bertambah, berat turun). Mock menampilkan 5 angka itu dengan susunan lama: 2 angka di atas, lalu kartu hitam besar untuk lemak terbakar dengan otot dan berat di bawahnya. Susunan ini OK, atau mau 5 angka sejajar biasa?',
  '✓ Lokasi gym lewat Google Places.',
@@ -135,7 +149,7 @@ document.getElementById('qlist').innerHTML=QS.map((x,i)=>`<li id="q${i+1}" class
 window.Q=(n,e)=>{if(e)e.stopPropagation();document.querySelectorAll('.qs li').forEach(l=>l.classList.remove('hl'));const el=document.getElementById('q'+n);el.classList.add('hl');el.scrollIntoView({block:'center',behavior:'smooth'})};
 const q=n=>`<span class="q" onclick="Q(${n},event)">${n}</span>`;
 
-const P_={back:'M15 5l-7 7 7 7',close:'M6 6l12 12M18 6L6 18',chev:'M9 5l7 7-7 7',plus:'M12 5v14M5 12h14',prog:'M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12',
+const P_={repeat:'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',back:'M15 5l-7 7 7 7',close:'M6 6l12 12M18 6L6 18',chev:'M9 5l7 7-7 7',plus:'M12 5v14M5 12h14',prog:'M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12',
  person:'<circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"></path>',clock:'<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle>',note:'<path d="M4 20h4L19 9l-4-4L4 16z"></path>',
  cal:'<rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path>',share:'M12 3v13M7 8l5-5 5 5M5 14v6h14v-6',
@@ -144,6 +158,7 @@ const ic=(k,sz,col,w)=>{const p=P_[k];const inner=p.startsWith('<')?p:`<path d="
 const grIc=k=>{const p=P_[k];return `<svg viewBox="0 0 24 24" aria-hidden="true">${p.startsWith('<')?p:`<path d="${p}"></path>`}</svg>`};
 
 const TODAY='2026-12-07',NOW=10.25;
+const HARI_L=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const HARI=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const d2=iso=>new Date(iso+'T00:00:00');
 const addD=(iso,n)=>{const d=d2(iso);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -167,7 +182,7 @@ function seedFull(){return{
  programs:[{id:'p1',name:'Upper body pemula',notes:'Makan: protein tiap makan.\nAktivitas: 8.000 langkah.\nTidur: 7 jam.',pk:['k1']},
   {id:'p2',name:'Kaki & core',notes:'',pk:['k2']},{id:'p3',name:'Full body 3x seminggu',notes:'Tidur minimal 7 jam.',pk:['k1','k2']}],
  packs:[{id:'k1',name:'Upper A',ex:[{n:'Bench press',s:[[30,10],[30,10],[30,8]]},{n:'Lat pulldown',s:[[35,12],[35,12],[35,10]]},{n:'Shoulder press',s:[[8,12],[8,12],[8,10]]}]},
-  {id:'k2',name:'Kaki A',ex:[{n:'Back squat',s:[[50,8],[50,8],[50,8],[50,6]]},{n:'Romanian deadlift',s:[[40,10],[40,10],[40,10]]}]}],
+  {id:'k2',name:'Kaki A',ex:[{n:'Back squat',s:[[50,8],[50,8],[50,8],[50,6]]},{n:'Romanian deadlift',s:[[40,10],[40,10],[40,10]]},{n:'Plank',s:[[0,45],[0,45],[0,45]]}]}],
  clients:[
   {id:'sari',name:'Sari Putri',email:'sari@email.com',joined:'2026-12-01',prior:2,left:7,note:'Hipertensi, cek tensi dulu'},
   {id:'rina',name:'Rina Kusuma',email:'rina@email.com',joined:'2026-11-28',prior:10,left:9,note:''},
@@ -180,10 +195,10 @@ function seedFull(){return{
   {id:'maya',name:'Maya Lestari',email:'maya.lestari@email.com',inv:'2026-12-06',joined:'2026-12-06',prior:0,left:0,note:''}],
  sessions:[
   {id:'a1',c:'andre',d:'2026-11-30',f:9,t:10,loc:G1,k:'k2',note:'',in:true,m:{w:86.0,fat:22.1,mus:33.0}},
-  {id:'a2',c:'andre',d:'2026-12-03',f:9,t:10,loc:G1,k:'k1',note:'Tidur kurang',in:true,m:{w:85.2,fat:21.6,mus:33.2}},
+  {id:'a2',c:'andre',d:'2026-12-03',f:9,t:10,loc:G1,k:'k1',note:'Tidur kurang',in:true,log:{0:[[30,10],[30,10],[30,7]],1:[[35,12],[35,12],[35,10]],2:[[8,12],[8,10],[8,8]]},m:{w:85.2,fat:21.6,mus:33.2}},
   {id:'t0',c:'tono',d:'2026-12-05',f:10,t:11,loc:G3,k:'k2',note:'',in:false},
   {id:'s1',c:'rina',d:TODAY,f:7,t:8,loc:G1,k:'k1',note:'',in:true},
-  {id:'s2',c:'andre',d:TODAY,f:9,t:10,loc:G1,k:'k2',note:'Lutut kiri agak nyeri',in:true,m:{w:84.6,fat:21.2,mus:33.4}},
+  {id:'s2',c:'andre',d:TODAY,f:9,t:10,loc:G1,k:'k2',note:'Lutut kiri agak nyeri',in:true,log:{0:[[45,8],[45,8]]},m:{w:84.6,fat:21.2,mus:33.4}},
   {id:'s3',c:'sari',d:TODAY,f:11,t:12,loc:G3,k:'k1',note:'',in:false},
   {id:'s4',c:'budi',d:TODAY,f:16.5,t:17.5,loc:'Rumah klien, Batam Center',k:'k2',note:'Baru sembuh flu',in:false},
   {id:'s5',c:'dewi',d:TODAY,f:19,t:20,loc:G2,k:'k1',note:'',in:false},
@@ -207,7 +222,8 @@ const S={mode:'auth',scr:'login',tab:'home',stack:[],sel:null,day:TODAY,sheet:nu
 const C=id=>DB.clients.find(c=>c.id===id),P=id=>DB.programs.find(p=>p.id===id),K=id=>DB.packs.find(k=>k.id===id),SS=id=>DB.sessions.find(s=>s.id===id);
 const byTime=(a,b)=>a.d===b.d?a.f-b.f:a.d<b.d?-1:1;
 const isFuture=s=>s.d>TODAY||(s.d===TODAY&&s.f>NOW);
-const missed=s=>!s.in&&!isFuture(s)&&!s.pend;
+// CR-008: missed only once the day is over (check-in is open all day, server rule).
+const missed=s=>!s.in&&!s.pend&&s.d<TODAY;
 const sessNum=s=>{if(missed(s)||s.pend)return null;return C(s.c).prior+DB.sessions.filter(x=>x.c===s.c&&!x.pend&&!missed(x)).sort(byTime).indexOf(s)+1};
 const numTxt=s=>s.pend?'Menunggu persetujuan':missed(s)?'Terlewat · tidak dihitung':'Sesi ke-'+sessNum(s);
 const tnum=s=>(+d2(s.d))+s.f*3600e3;const nowT=()=>(+d2(TODAY))+NOW*3600e3;
@@ -229,12 +245,15 @@ A.toast=t=>{S.toast=t;R();clearTimeout(A._t);A._t=setTimeout(()=>{S.toast='';R()
 A.sheet=x=>{S.sheet=x;R()};
 A.close=()=>{S.sheet=null;R()};
 A.tg=k=>{S.open=S.open===k?null:k;R()};
-window.setMode=m=>{if(m==='client'&&S.fresh){DB=seedFull();S.fresh=false}S.mode=m;S.stack=[];S.sheet=null;S.scr=m==='auth'?'login':'home';S.tab='home';S.day=TODAY;R(true)};
+window.setMode=m=>{S.noCoach=false;if(m==='client'&&S.fresh){DB=seedFull();S.fresh=false}S.mode=m;S.stack=[];S.sheet=null;S.scr=m==='auth'?'login':'home';S.tab='home';S.day=TODAY;R(true)};
 A.S=S;A.C=C;A.SS=SS;A.K=K;A.P=P;A.DB=()=>DB;A.addD=addD;A.TODAY=TODAY;
 
 const backBtn=(right)=>`<div style="display:flex;align-items:center;padding:12px 12px 0;flex-shrink:0;background:#fff"><button class="icon" aria-label="Kembali" onclick="A.back()">${ic('back')}</button>${right||''}</div>`;
 const fab=(label,on)=>`<button class="fab" onclick="${on}">${ic('plus',18,'#fff',2.5)}${label}</button>`;
-function nav(items){return `<nav style="display:grid;grid-template-columns:repeat(${items.length},minmax(0,1fr));border-top:1px solid #eee;height:68px;background:#fff;flex-shrink:0">${items.map(([k,l])=>{const on=S.tab===k;return `<button class="tab" onclick="A.tab('${k}')" style="color:${on?'#151515':'#888'};font-weight:${on?700:500}"><span style="width:20px;height:20px;border-radius:5px;background:${on?'#151515':'transparent'};border:2px solid ${on?'#151515':'#888'};box-sizing:border-box"></span>${l}</button>`}).join('')}</nav>`}
+function nav(items){return `<nav style="display:grid;grid-template-columns:repeat(${items.length},minmax(0,1fr));border-top:1px solid #eee;height:68px;background:#fff;flex-shrink:0">${items.map(([k,l])=>{const on=S.tab===k;return `<button class="tab" onclick="A.tab('${k}')" style="color:${on?'#151515':'#888'};font-weight:${on?700:500}">${navIc(k,on)}${l}</button>`}).join('')}</nav>`}
+// Simple line icons for the tab bar (Val, 11 Dec). Active = black, thicker; inactive = grey.
+const NAV_IC={home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',prog:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',clients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.6-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',sched:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'};
+const navIc=(k,on)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${on?'#151515':'#888'}" stroke-width="${on?2.2:1.8}" stroke-linecap="round" stroke-linejoin="round">${NAV_IC[k]||''}</svg>`;
 const coachNav=()=>nav([['home','Beranda'],['prog','Program'],['clients','Klien'],['sched','Jadwal'],['me','Profil']]);
 const clientNav=()=>nav([['home','Beranda'],['find','Cari coach'],['sched','Jadwal'],['me','Profil saya']]);
 const hadir=s=>s.in?'<span class="ci" style="font-size:12px;font-weight:700">✓ Hadir</span>':s.pend?'':missed(s)?'<span class="ci t2" style="font-size:12px">Terlewat</span>':'<span class="ci t2" style="font-size:12px">Belum hadir</span>';
@@ -272,34 +291,45 @@ function clientRow(c){const st=stats(c);const nx=DB.sessions.filter(s=>s.c===c.i
 const gradRow=c=>`<button class="row" onclick="A.go('client',{sel:'${c.id}'})"><div style="flex-grow:1;min-width:0"><p class="nm" style="color:#555">${c.name}</p><p class="meta">${stats(c).done} sesi selesai</p></div><span style="font-size:12px;font-weight:700;color:#555;border:1px solid #ccc;border-radius:999px;padding:3px 9px">Lulus</span></button>`;
 const noSess=()=>DB.clients.filter(c=>isAct(c)&&!DB.sessions.some(s=>s.c===c.id&&isFuture(s)));
 
+// CR-002 (Val, 11 Dec): login = email + 6-digit PIN. 6 boxes, number keypad, masked.
+const pinF=(label,n)=>`<div class="f"><label>${label}</label><div style="display:flex;gap:8px">${[0,1,2,3,4,5].map(i=>`<input type="password" inputmode="numeric" maxlength="1" ${i<n?'value="0"':''} style="width:44px;height:52px;padding:0;border:1px solid #d6d6d6;border-radius:12px;text-align:center;font:700 22px Inter">`).join('')}</div></div>`;
 const vLogin=()=>`<div class="col" style="padding:56px 24px 24px;gap:16px">
  <h1 style="margin:0 0 16px;font-size:34px;font-weight:900;letter-spacing:-.02em">PowerHouse</h1>
  <div class="f"><label>Email</label><input value="asmara@email.com"></div>
- <div class="f"><label>Kata sandi</label><input type="password" value="rahasia123"></div>
- <button class="lnk" style="align-self:flex-start" onclick="A.go('forgot')">Lupa kata sandi?</button>
+ ${pinF('PIN',6)}
+ <button class="lnk" style="align-self:flex-start" onclick="A.go('forgot')">Lupa PIN?</button>
  <div style="margin-top:auto"><button class="pri" onclick="A.login()">Masuk</button><button class="ghost" onclick="A.S.scr='register';A.R()">Daftar akun baru</button></div></div>`;
 const vForgot=()=>`<div class="col" style="padding:12px 24px 24px;gap:16px"><div style="margin-left:-12px"><button class="icon" onclick="A.back()">${ic('back')}</button></div>
- <h1 style="margin:0 0 8px;font-size:26px;font-weight:800">Lupa kata sandi</h1>
+ <h1 style="margin:0 0 8px;font-size:26px;font-weight:800">Lupa PIN</h1>
  <div class="f"><label>Email</label><input value="asmara@email.com"></div>
  <div style="margin-top:auto"><button class="pri" onclick="A.go('otp',{otpFor:'reset'})">Kirim kode</button></div></div>`;
 const vNewPw=()=>`<div class="col" style="padding:12px 24px 24px;gap:16px"><div style="margin-left:-12px"><button class="icon" onclick="A.back()">${ic('back')}</button></div>
- <h1 style="margin:0 0 8px;font-size:26px;font-weight:800">Kata sandi baru</h1>
- <div class="f"><label>Kata sandi baru</label><input type="password"></div>
- <div class="f"><label>Ulangi kata sandi</label><input type="password"></div>
- <div style="margin-top:auto"><button class="pri" onclick="A.S.stack=[];A.S.scr='login';A.S.otpFor=null;A.toast('Kata sandi diganti. Silakan masuk.')">Simpan kata sandi</button></div></div>`;
-const vRegister=()=>`<div class="col" style="padding:12px 24px 24px;gap:16px"><div style="margin-left:-12px"><button class="icon" onclick="A.S.scr='login';A.R()">${ic('back')}</button></div>
- <h1 style="margin:0 0 8px;font-size:26px;font-weight:800">Bikin akun</h1>
- <div class="f"><label>Nama</label><input id="rn" value="${S.regName||''}"></div>
- <div class="f"><label>Email</label><input></div>
- <div class="f"><label>Kata sandi</label><input type="password"></div>
- <div style="margin-top:auto"><button class="pri" onclick="A.S.regName=document.getElementById('rn').value;A.go('otp')">Daftar</button></div></div>`;
+ <h1 style="margin:0 0 8px;font-size:26px;font-weight:800">PIN baru</h1>
+ ${pinF('PIN baru',0)}
+ ${pinF('Ulangi PIN',0)}
+ <div style="margin-top:auto"><button class="pri" onclick="A.S.stack=[];A.S.scr='login';A.S.otpFor=null;A.toast('PIN baru siap. Yuk masuk lagi!')">Simpan PIN</button></div></div>`;
+// Buat akun (Val, 9 Dec): every account is both coach and klien. One page: name, email, PIN, confirm PIN (CR-002) → Daftar.
+// Default mode (primary role) = coach, unless sign-up started from an invite link → klien. Switch in Profil.
+const vRegister=()=>`<div class="col" style="padding:12px 24px 24px;gap:16px"><div style="margin-left:-12px"><button class="icon" onclick="A.S.scr='login';A.S.fromInvite=false;A.R()">${ic('back')}</button></div>
+  <h1 style="margin:0 0 8px;font-size:26px;font-weight:800">Buat akun</h1>${S.fromInvite?`<p style="margin:-8px 0 8px;font-size:14px;color:#666">Diundang Coach ${DB.coach.name.split(' ')[0]}</p>`:''}
+  <div class="f"><label>Nama</label><input id="rn" value="${S.regName||''}" oninput="A.S.regName=this.value"></div>
+  <div class="f"><label>Email</label><input id="re" value="${S.regEmail||''}" oninput="A.S.regEmail=this.value"></div>
+  ${pinF('PIN',0)}
+  ${pinF('Ulangi PIN',0)}
+  <div style="margin-top:auto"><button class="pri" onclick="A.go('otp')">Daftar</button></div></div>`;
+A.openInvite=()=>{DB=seedFull();S.mode='auth';S.scr='register';S.fromInvite=true;S.regName='Andre';S.regEmail='andre@email.com';S.stack=[];R(true)};
 const vOtp=()=>`<div class="col" style="padding:12px 24px 24px;gap:16px"><div style="margin-left:-12px"><button class="icon" onclick="A.back()">${ic('back')}</button></div>
  <h1 style="margin:0;font-size:26px;font-weight:800">Kode dari email</h1>
  <div style="display:flex;gap:8px">${[1,2,3,4,5,6].map(()=>'<input maxlength="1" style="width:48px;height:56px;border:1px solid #d6d6d6;border-radius:12px;text-align:center;font:700 22px Inter">').join('')}</div>
  <button class="lnk">Kirim ulang kode</button>
  <div style="margin-top:auto"><button class="pri" onclick="${S.otpFor==='reset'?"A.go('newpw')":'A.verify()'}">Verifikasi</button></div></div>`;
+const outBtn=()=>`<div style="padding:0 20px"><button class="ghost" onclick="setMode('auth')">Keluar</button></div>`;
+const modeSw=()=>{const to=S.mode==='coach'?'client':'coach';return `<div style="padding:24px 14px 28px;text-align:left"><button onclick="A.switchMode('${to}')" style="border:0;background:none;padding:6px;font-size:13px;font-weight:500;color:#888">Pindah ke mode ${to==='coach'?'coach':'klien'}</button></div>`};
+A.switchMode=m=>{if(m===S.mode)return;const ov=document.createElement('div');ov.style.cssText='position:absolute;inset:0;z-index:50;background:#151515;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:opacity .35s';ov.innerHTML=`<p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;color:#bbb">MASUK KE</p><p style="margin:0;font-size:34px;font-weight:900">Mode ${m==='coach'?'coach':'klien'}</p>`;
+ const go=()=>{if(m==='coach'&&S.needSeed){S.needSeed=false;S.fresh=true;DB=seedFresh(C(S.me).name);S.mode='coach';S.scr='home';S.tab='home';S.stack=[];R(true);return true}if(m==='client'&&S.fresh){S.noCoach=true;S.mode='client';S.scr='home';S.tab='home';S.stack=[];R(true);return}setMode(m)};
+ const seeded=go();const ph=document.getElementById('phone');ph.appendChild(ov);setTimeout(()=>{ov.style.opacity='0';setTimeout(()=>{ov.remove();if(seeded)A.toast('Contoh klien, program, dan sesi sudah siap. Selamat mencoba!')},350)},900)};
 A.login=()=>{S.fresh=false;DB=seedFull();setMode('coach')};
-A.verify=()=>{S.fresh=true;DB=seedFresh(S.regName);S.mode='coach';S.scr='home';S.tab='home';S.stack=[];A.toast('Klien, program, dan sesi contoh sudah dibuat')};
+A.verify=()=>{if(S.fromInvite){S.fromInvite=false;S.needSeed=true;S.mode='client';S.scr='home';S.tab='home';S.stack=[];R(true);return}S.needSeed=false;S.fresh=true;DB=seedFresh(S.regName);S.mode='coach';S.scr='home';S.tab='home';S.stack=[];A.toast('Contoh klien, program, dan sesi sudah siap. Selamat mencoba!')};
 
 function vHome(){const t=DB.sessions.filter(s=>s.d===TODAY&&!s.pend);const ns=noSess();const done=t.filter(s=>s.in).length;
  const act=DB.clients.filter(isAct).sort((a,b)=>a.joined<b.joined?1:-1);
@@ -331,12 +361,12 @@ function vClient(){const c=C(S.sel);const mine=DB.sessions.filter(s=>s.c===c.id)
  const act=(k,label,on)=>`<button onclick="${on}" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-size:12px;font-weight:600;padding:0;width:80px"><span style="width:48px;height:48px;border-radius:50%;background:#f2f2f2;display:flex;align-items:center;justify-content:center">${ic(k,20,'#151515',2)}</span>${label}</button>`;
  const cur=k=>mNow(c.id,k),first=k=>mFirst(c.id,k);
  const hh_=mHist(c.id),mLast=hh_.length?hh_[hh_.length-1].m:null,mFst=hh_.length?hh_[0].m:null;
- const delta=k=>{if(!mFst||hh_.length<2)return'';const d=+(kgOf(mLast,k)-kgOf(mFst,k)).toFixed(1);if(!d)return'';return `<span style="display:block;font-size:12px;color:#777;margin-top:2px">${d>0?'+':'−'}${fmt(Math.abs(d))} kg sejak awal</span>`};
+ const delta=k=>{if(!mFst||hh_.length<2)return'';const d=+(kgOf(mLast,k)-kgOf(mFst,k)).toFixed(1);if(!d)return'';const good=k==='mus'?d>0:d<0;return `<span style="display:block;font-size:12px;color:${good?'#151515':'#777'};font-weight:${good?700:400};margin-top:2px">${arr(d<0?'down':'up',12)}${fmt(Math.abs(d))} kg sejak awal</span>`};
  const msRow=(x,big)=>{const now=cur(x.m);const left=now==null?null:+Math.abs(now-x.v).toFixed(1);const done=now!=null&&(x.m==='mus'?now>=x.v:now<=x.v);
   return `<div class="li" style="cursor:default;align-items:flex-start"><div style="flex:1"><p style="margin:0;font-size:16px;font-weight:700">${msTxt(x)}</p><p class="meta" style="margin-top:2px">${done?'✓ Tercapai':left!=null?fmt(left)+' '+ML[x.m][1]+' lagi':'Belum ada ukuran'}</p></div><span style="font-size:14px;font-weight:700;white-space:nowrap">${fdate(x.by)} ${d2(x.by).getFullYear()}</span></div>`};
  return `<div class="col"><div class="scroll grey">
  <div class="sect" style="padding-top:12px;text-align:center">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin:0 -8px"><button class="icon" onclick="A.back()">${ic('back')}</button>${grad?`<button class="lnk" style="padding:0 8px" onclick="A.C('${c.id}').off=null;A.toast('Klien aktif lagi')">Aktifkan lagi</button>`:`<button class="lnk" style="padding:0 8px" onclick="A.sheet('status')">Luluskan</button>`}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:0 -8px"><button class="icon" onclick="A.back()">${ic('back')}</button>${grad?`<button class="lnk" style="padding:0 8px" onclick="A.C('${c.id}').off=null;A.toast('Klien aktif lagi. Lanjut latihan!')">Aktifkan lagi</button>`:`<button class="lnk" style="padding:0 8px" onclick="A.sheet('status')">Luluskan</button>`}</div>
   <p style="margin:16px 0 0;font-size:30px;font-weight:900;letter-spacing:-.02em">${c.name}</p>
   ${grad?`<p style="margin:10px 0 0"><span style="font-size:13px;font-weight:700;color:#555;border:1px solid #ccc;border-radius:999px;padding:4px 12px">Lulus</span></p>`:`<p style="margin:6px 0 0;font-size:15px;color:#666"><b style="color:#151515;font-size:20px">${c.left}</b> sesi tersisa</p>`}
   ${grad?'':`<div style="display:flex;justify-content:center;gap:16px;margin-top:28px">
@@ -371,7 +401,7 @@ const vProgEdit=()=>{const F=S.form;return `<div class="col">
  </div><div class="bar"><button class="pri" onclick="A.saveProg()">Simpan program</button></div></div>`};
 A.openPack=k=>A.go('pack',{pk:JSON.parse(JSON.stringify(K(k)))});
 A.newPack=()=>{A.go('pack',{pk:{id:null,name:'',ex:[]}});A.toast('Draf program tersimpan')};
-A.saveProg=()=>{const F=S.form;if(F.pid)Object.assign(P(F.pid),{name:F.name,notes:F.notes,pk:F.pk});else DB.programs.push({id:'p'+Date.now(),name:F.name||'Program tanpa nama',notes:F.notes,pk:F.pk});A.back();A.toast('Program disimpan')};
+A.saveProg=()=>{const F=S.form;if(F.pid)Object.assign(P(F.pid),{name:F.name,notes:F.notes,pk:F.pk});else DB.programs.push({id:'p'+Date.now(),name:F.name||'Program tanpa nama',notes:F.notes,pk:F.pk});A.back();A.toast('Program tersimpan, siap dipakai!')};
 
 const vPack=()=>{const k=S.pk;return `<div class="col">
  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #eee"><button class="icon" onclick="A.back()">${ic('close')}</button><span style="font-size:13px;color:#666">Menu latihan</span><span style="width:40px"></span></div>
@@ -379,12 +409,13 @@ const vPack=()=>{const k=S.pk;return `<div class="col">
   <div class="sect"><input placeholder="Nama menu latihan" value="${k.name}" oninput="A.S.pk.name=this.value" style="border:0;border-bottom:1px solid #ddd;padding:6px 0;font:800 24px Inter,sans-serif;color:#151515;width:100%"></div>
   ${k.ex.map((e,i)=>`<div class="sect" style="padding:14px 20px 6px;display:flex;flex-direction:column;gap:8px">
    <div style="display:flex;align-items:center;gap:12px"><div class="ph" style="width:44px;height:44px;border-radius:10px;font-size:9px">GIF</div><strong style="flex-grow:1;font-size:17px">${e.n}</strong><button class="icon" style="width:32px;height:32px" onclick="A.S.pk.ex.splice(${i},1);A.R()">${ic('close',16,'#777')}</button></div>
-   <div class="sg sh"><span>SET</span><span>KG</span><span>REPS</span><span></span></div>
-   ${e.s.map(([w,r],j)=>`<div class="sg"><span style="font-size:14px;font-weight:700;color:#777">${j+1}</span><input inputmode="decimal" value="${fmt(w)}" style="height:40px;border:0;border-radius:8px;padding:0 10px;font:600 16px Inter,sans-serif;color:#151515;min-width:0;background:#f3f3f3"><input inputmode="numeric" value="${r}" style="height:40px;border:0;border-radius:8px;padding:0 10px;font:600 16px Inter,sans-serif;color:#151515;min-width:0;background:#f3f3f3"><button class="icon" style="width:32px;height:32px" onclick="A.S.pk.ex[${i}].s.splice(${j},1);A.R()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2.5"><path d="M5 12h14"></path></svg></button></div>`).join('')}
+   <div class="sg sh" style="${gridOf(e.n)}"><span>SET</span>${exCols(e.n).map(c=>`<span>${c[0]}</span>`).join('')}<span></span></div>
+   ${e.s.map((st,j)=>`<div class="sg" style="${gridOf(e.n)}"><span style="font-size:14px;font-weight:700;color:#777">${j+1}</span>${exCols(e.n).map(([,x])=>`<input id="pk-${i}-${j}-${x}" inputmode="decimal" value="${fmt(st[x])}" oninput="A.pkIn(${i},${j},${x},this.value)" style="${inSt}">`).join('')}<button class="icon" style="width:32px;height:32px" onclick="A.S.pk.ex[${i}].s.splice(${j},1);A.R()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2.5"><path d="M5 12h14"></path></svg></button></div>`).join('')}
    <button class="lnk" style="align-self:flex-start" onclick="A.S.pk.ex[${i}].s.push((A.S.pk.ex[${i}].s.slice(-1)[0]||[0,10]).slice());A.R()">+ Set</button></div>`).join('')}
   <button class="sect" onclick="A.S.exq='';A.sheet('addEx')" style="display:flex;align-items:center;gap:8px;height:56px;border:0;padding:0 20px;font-size:15px;font-weight:700;width:100%">${ic('plus',18,'#151515',2.5)}Tambah latihan</button>
  </div><div class="bar"><button class="pri" onclick="A.savePack()">Simpan menu latihan</button></div></div>`};
-A.savePack=()=>{const k=S.pk;if(k.id)Object.assign(K(k.id),k);else{k.id='k'+Date.now();k.name=k.name||'Menu latihan tanpa nama';DB.packs.push(k)}A.back();if(S.form&&S.form.pk&&!S.form.pk.includes(k.id))S.form.pk.push(k.id);A.toast('Menu latihan disimpan')};
+A.pkIn=(i,j,x,v)=>{const ss=S.pk.ex[i].s;for(let jj=j;jj<ss.length;jj++){ss[jj][x]=v;const el=document.getElementById(`pk-${i}-${jj}-${x}`);if(el&&jj>j)el.value=v}};
+A.savePack=()=>{const k=S.pk;for(const e of k.ex)for(const [j,st] of e.s.entries())if(badR(st[1],true)){A.toast(`Isi ${A.exType(e.n)==='time'?'detik':'reps'} minimal 1 · ${e.n} set ${j+1}`);return}if(k.id)Object.assign(K(k.id),k);else{k.id='k'+Date.now();k.name=k.name||'Menu latihan tanpa nama';DB.packs.push(k)}A.back();if(S.form&&S.form.pk&&!S.form.pk.includes(k.id))S.form.pk.push(k.id);A.toast('Menu latihan tersimpan')};
 
 const HPX=96;
 function vSched(){const base=addD('2026-12-06',(S.wk||0)*7);const days=[...Array(7)].map((_,i)=>addD(base,i));const list=mySessions();
@@ -410,8 +441,14 @@ function vEditor(){const F=S.form;const isC=S.mode==='client';const fromClient=F
  const month=()=>{const off=(d2('2026-12-01').getDay()+6)%7;let cells='';for(let i=0;i<off;i++)cells+='<span></span>';for(let n=1;n<=31;n++){const iso='2026-12-'+String(n).padStart(2,'0');const sel=F.d===iso;cells+=`<button onclick="A.S.form.d='${iso}';A.S.open=null;A.R()" style="height:36px;border:0;border-radius:18px;font-size:14px;font-weight:${sel||iso===TODAY?700:400};background:${sel?'#151515':'transparent'};color:${sel?'#fff':'#151515'}">${n}</button>`}
   return `<div class="gp" style="padding:4px 20px 12px 64px"><div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 8px"><p style="margin:0;font-size:14px;font-weight:700">Desember 2026</p><div style="display:flex"><button class="icon" style="width:36px;height:36px">${ic('back',18,'#ccc')}</button><button class="icon" style="width:36px;height:36px">${ic('chev',18)}</button></div></div>
   <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:#888"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;margin-top:4px">${cells}</div></div>`};
- const times=()=>`<div class="gp" style="max-height:220px;overflow-y:auto">${[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(H=>`<button class="gopt" style="font-weight:${F.f===H?700:400}" onclick="A.S.form.f=${H};A.S.form.t=${H+1};A.S.open=null;A.R()">${hh(H)} – ${hh(H+1)}</button>`).join('')}</div>`;
+ // CR-007: typed hh:mm. Selesai starts at Mulai + 1 jam and keeps the same length when Mulai changes.
+ const tBox=(k,part)=>{const v=F[k]!=null?F[k]:(k==='f'?12:13);const n=part==='h'?Math.floor(v):Math.round((v-Math.floor(v))*60);return `<input inputmode="numeric" maxlength="2" value="${String(n).padStart(2,'0')}" onfocus="this.select()" onchange="A.setT('${k}','${part}',this.value)" style="width:52px;height:48px;border:1.5px solid #ddd;border-radius:10px;text-align:center;font:600 20px Inter">`};
+ const tPair=(k,l)=>`<div style="display:flex;align-items:center;gap:8px"><span style="width:64px;font-size:14px;color:#666">${l}</span>${tBox(k,'h')}<b style="font-size:20px">:</b>${tBox(k,'m')}</div>`;
+ const times=()=>`<div class="gp" style="padding:4px 20px 14px 64px;display:flex;flex-direction:column;gap:10px">${tPair('f','Mulai')}${tPair('t','Selesai')}</div>`;
  const list=(arr,key)=>`<div class="gp">${arr.map(([v,l])=>`<button class="gopt" style="font-weight:${F[key]===v?700:400}" onclick="A.S.form.${key}='${v}';A.S.open=null;A.R()">${l}</button>`).join('')}</div>`;
+ // CR-005: Ulangi (coach, new session). Each repeat is a normal session, linked as one series.
+ const d0=F.d||TODAY,hari=HARI_L[d2(d0).getDay()],n=F.n||4;
+ const repRow=()=>`<div class="gsep"></div><button class="gr" onclick="A.tg('r')">${grIc('repeat')}<span class="gv">${F.rep?'Setiap '+hari:'Tidak berulang'}</span></button>${S.open==='r'?`<div class="gp"><button class="gopt" style="font-weight:${F.rep?400:700}" onclick="A.S.form.rep=false;A.S.open=null;A.R()">Tidak berulang</button><button class="gopt" style="font-weight:${F.rep?700:400}" onclick="A.S.form.rep=true;A.S.open=null;A.R()">Setiap ${hari}</button></div>`:''}${F.rep?`<div class="gr" style="padding-top:0"><span style="width:24px"></span><span class="gv" style="display:flex;align-items:center;gap:14px"><button class="icon" style="width:36px;height:36px;border:1px solid #ddd;border-radius:18px" onclick="A.S.form.n=Math.max(2,(A.S.form.n||4)-1);A.R()">−</button><b style="white-space:nowrap;min-width:60px;text-align:center">${n} sesi</b><button class="icon" style="width:36px;height:36px;border:1px solid #ddd;border-radius:18px" onclick="A.S.form.n=Math.min(24,(A.S.form.n||4)+1);A.R()">+</button></span></div><p class="meta" style="margin:-6px 0 12px 64px">sampai ${fdate(addD(d0,7*(n-1)))} ${d2(addD(d0,7*(n-1))).getFullYear()}</p>`:''}`;
  const title=isC?'Booking sesi':(ed?'Ubah sesi':'Sesi baru');
  return `<div class="col" style="background:#fff">
  <div style="display:flex;align-items:center;padding:10px 12px;flex-shrink:0"><button class="icon" onclick="A.back()">${ic('close')}</button></div>
@@ -424,23 +461,60 @@ function vEditor(){const F=S.form;const isC=S.mode==='client';const fromClient=F
  <button class="gr" onclick="A.sheet('pickLoc')">${grIc('pin')}${ph(F.loc,'Pilih lokasi')}</button>
  <div class="gsep"></div>
  <button class="gr" onclick="A.tg('k')">${grIc('prog')}${ph(F.k&&K(F.k).name,'Pilih menu latihan')}</button>${S.open==='k'?list(DB.packs.map(k=>[k.id,k.name]),'k'):''}
+ ${isC||ed?'':repRow()}
  ${fromClient?'':`<div class="gsep"></div><div class="gr" style="align-items:flex-start;padding-top:14px">${grIc('note')}<textarea placeholder="Catatan kondisi klien" oninput="A.S.form.note=this.value" style="flex:1;border:0;outline:none;font:16px Inter;resize:none;height:80px;padding:0">${F.note||''}</textarea></div>`}
  </div><div class="bar"><button class="pri" onclick="A.saveSess()">Simpan</button></div></div>`}
+// CR-007: set hour or minute of Mulai (f) or Selesai (t); values kept as decimal hours.
+A.setT=(k,part,raw)=>{const F=S.form;let n=parseInt(String(raw).replace(/\D/g,''),10);if(isNaN(n))n=0;
+ const cur=F[k]!=null?F[k]:(k==='f'?12:13),H=Math.floor(cur),M=Math.round((cur-H)*60);
+ const v=part==='h'?Math.min(23,n)+M/60:H+Math.min(59,n)/60;
+ if(k==='f'){const len=(F.t!=null&&F.f!=null)?F.t-F.f:1;F.f=v;F.t=Math.min(v+len,23+59/60)}else F.t=v;setTimeout(R,0)};
 A.saveSess=()=>{const F=S.form;if(!F.c){A.toast('Pilih klien dulu');return}
+ if(F.f!=null&&F.t!=null&&F.t<=F.f){A.toast('Jam selesai harus setelah jam mulai');return}
  const isC=S.mode==='client';
  if(F.id)Object.assign(SS(F.id),{d:F.d,f:F.f,t:F.t,loc:F.loc,k:F.k,note:F.note});
- else DB.sessions.push({id:'n'+Date.now(),c:F.c,d:F.d||TODAY,f:F.f!=null?F.f:12,t:F.t!=null?F.t:13,loc:F.loc||'–',k:F.k||null,note:F.note||'',in:false,pend:isC});
- A.back();A.toast(isC?'Booking terkirim, menunggu persetujuan coach':'Sesi disimpan')};
+ else{const n=!isC&&F.rep?(F.n||4):1,sr=n>1?'sr'+Date.now():null;for(let i=0;i<n;i++)DB.sessions.push({id:'n'+Date.now()+'_'+i,sr,c:F.c,d:addD(F.d||TODAY,7*i),f:F.f!=null?F.f:12,t:F.t!=null?F.t:13,loc:F.loc||'–',k:F.k||null,note:i?'':(F.note||''),in:false,pend:isC})}
+ A.back();A.toast(isC?'Booking terkirim, menunggu persetujuan coach':(F.rep&&!F.id?`${F.n||4} sesi dijadwalkan. Siap latihan rutin!`:'Sesi disimpan'))};
 
+// Beban per sesi (Val OK 10 Dec, D4): planned sets from the menu latihan in grey, coach types what was actually lifted.
+const canLog=s=>!s.pend&&s.d<=TODAY&&!missed(s);
+// Set columns by exercise type (Val, 10 Dec): weight + reps, reps only (bodyweight), or seconds (plank).
+const exType=n=>/plank|hold|wall sit/i.test(n)?'time':/push ?up|pull ?up|chin ?up|crunch|dips/i.test(n)?'reps':'w';
+A.exType=exType;
+const exCols=n=>({w:[['KG',0],['REPS',1]],reps:[['REPS',1]],time:[['DETIK',1]]})[exType(n)];
+const gridOf=n=>exCols(n).length===1?'grid-template-columns:28px 1fr 40px':'grid-template-columns:28px 1fr 1fr 40px';
+const inSt='height:40px;border:0;border-radius:8px;padding:0 10px;font:600 16px Inter,sans-serif;color:#151515;background:#f2f2f2;width:100%;box-sizing:border-box;min-width:0';
+// Beban per sesi (Val OK 10 Dec, D4): plan in grey; typing a value copies it to the sets below that aren't ticked done.
+const logD=s=>S.logDraft&&S.logDraft.id===s.id?S.logDraft.v:(s.log||{});
+const logCell=(s,i,j)=>{const d=logD(s);return d[i]&&d[i][j]?d[i][j]:['','',false]};
+const draft=id=>{if(!S.logDraft||S.logDraft.id!==id)S.logDraft={id,v:JSON.parse(JSON.stringify(SS(id).log||{}))};return S.logDraft.v};
+A.logIn=(id,i,j,x,v)=>{const d=draft(id);const n=K(SS(id).k).ex[i].s.length;d[i]=d[i]||[];
+ for(let jj=j;jj<n;jj++){d[i][jj]=d[i][jj]||['','',false];if(jj>j&&d[i][jj][2])continue;d[i][jj][x]=v;const el=document.getElementById(`lg-${i}-${jj}-${x}`);if(el&&jj>j)el.value=v}};
+A.logDone=(id,i,j)=>{const d=draft(id);const pl=K(SS(id).k).ex[i].s[j];d[i]=d[i]||[];const c=d[i][j]=d[i][j]||['','',false];
+ if(!c[2]){if(c[0]==='')c[0]=String(pl[0]);if(c[1]==='')c[1]=String(pl[1])}c[2]=!c[2];A.R()};
+// CR-003: reps / detik at least 1; an empty actual box just means not logged.
+const badR=(v,req)=>{const t=String(v??'').trim();if(!t)return req;const n=+t.replace(',','.');return !Number.isInteger(n)||n<1};
+A.saveLog=()=>{const s=SS(S.sel);const d=logD(s);for(const i in d)for(const j in d[i])if(badR(d[i][j][1],false)){A.toast(`Isi reps minimal 1 · set ${+j+1}`);return}if(S.logDraft&&S.logDraft.id===s.id)s.log=S.logDraft.v;S.logDraft=null;A.toast('Beban tersimpan. Latihan hari ini tercatat!')};
+const chk=(on,click)=>`<button onclick="${click}" style="width:40px;height:40px;border:0;border-radius:8px;background:${on?'#151515':'#f2f2f2'};display:flex;align-items:center;justify-content:center">${ic('check',18,on?'#fff':'#bbb',2.5)}</button>`;
+function logSect(s){const k=s.k&&K(s.k);if(!k)return '';const ed=canLog(s);
+ return `<div class="sect" style="padding-bottom:10px"><p class="gh">Beban<span class="m">${k.name}</span></p>
+ ${k.ex.map((e,i)=>{const cols=exCols(e.n);return `<div style="padding-top:14px;display:flex;flex-direction:column;gap:6px">
+  <div style="display:flex;align-items:center;gap:12px"><div class="ph" style="width:40px;height:40px;border-radius:10px;font-size:9px;flex-shrink:0">GIF</div><strong style="font-size:16px">${e.n}</strong></div>
+  <div class="sg sh" style="${gridOf(e.n)}"><span>SET</span>${cols.map(c=>`<span>${c[0]}</span>`).join('')}<span></span></div>
+  ${e.s.map((pl,j)=>{const c=logCell(s,i,j);return `<div class="sg" style="${gridOf(e.n)}"><span style="font-size:14px;font-weight:700;color:#777">${j+1}</span>${cols.map(([,x])=>ed?`<input id="lg-${i}-${j}-${x}" inputmode="decimal" placeholder="${fmt(pl[x])}" value="${c[x]}" oninput="A.logIn('${s.id}',${i},${j},${x},this.value)" style="${inSt}${c[2]?';background:#e9f5ec':''}">`:`<span style="font-size:15px;color:#999;padding:0 10px">${fmt(pl[x])}</span>`).join('')}${ed?chk(c[2],`A.logDone('${s.id}',${i},${j})`):'<span></span>'}</div>`}).join('')}
+ </div>`}).join('')}</div>`}
 function vSession(){const s=SS(S.sel),c=C(s.c),m=s.m;
- const bar=s.pend?`<div class="bar" style="display:flex;gap:10px"><button class="pri" style="background:#f2f2f2;color:#151515" onclick="A.reject()">Tolak</button><button class="pri" onclick="A.SS(A.S.sel).pend=false;A.toast('Sesi disetujui');A.R()">Setujui</button></div>`
-  :(s.in||missed(s))?'':`<div class="bar"><button class="pri" onclick="A.sheet('wa')">Ingatkan check-in via WhatsApp</button></div>`;
+ const remind=!s.pend&&!s.in&&!missed(s);
+ const bar=canLog(s)?`<div class="bar"><button class="pri" onclick="A.saveLog()">Simpan beban</button></div>`:s.pend?`<div class="bar" style="display:flex;gap:10px"><button class="pri" style="background:#f2f2f2;color:#151515" onclick="A.reject()">Tolak</button><button class="pri" onclick="A.SS(A.S.sel).pend=false;A.toast('Sesi disetujui. Sampai ketemu di gym!');A.R()">Setujui</button></div>`
+  :remind?`<div class="bar"><button class="pri" onclick="A.sheet('wa')">Ingatkan check-in via WhatsApp</button></div>`:'';
  return `<div class="col">${backBtn(s.pend?'':`<button class="lnk" style="margin-left:auto;padding:0 8px" onclick="A.S.form=Object.assign({},A.SS('${s.id}'),{from:'sched'});A.go('editor')">Ubah</button>`)}
  <div class="scroll grey">
   <div class="sect" style="padding-top:8px"><p style="margin:0;font-size:14px;color:#666">${when(s.d)}, ${hh(s.f)}–${hh(s.t)} · ${s.loc}</p>
    <h1 style="margin:2px 0 2px;font-size:26px;font-weight:800">${c.name}</h1>
    <p style="margin:0;font-size:14px;color:#666">${progName(s)}${s.pend||missed(s)?'':' · '+numTxt(s)}</p>
    <p style="margin:12px 0 0">${s.in?'<span style="font-size:14px;font-weight:700">✓ Hadir</span>':s.pend?`<span style="font-size:14px;font-weight:700;color:#b26a00">Dibooking klien, menunggu persetujuan</span>${q(16)}`:missed(s)?'<span style="font-size:14px;color:#777">Terlewat, tidak dihitung</span>':'<span style="font-size:14px;color:#777">Belum check-in</span>'}</p></div>
+  ${remind&&canLog(s)?`<div class="sect" style="padding-top:0;margin-top:-8px"><button class="lnk" onclick="A.sheet('wa')">Ingatkan check-in via WhatsApp</button></div>`:''}
+  ${logSect(s)}
   <div class="sect"><p class="gh">Catatan kondisi</p><p style="margin:8px 0 0;font-size:15px;line-height:1.5">${s.note||'<span style="color:#666">Belum ada</span>'}</p></div>
   <div class="sect"><p class="gh">Ukuran badan<span class="m">dari klien</span></p>
    ${m?mGrid(m):'<p class="meta" style="margin-top:8px">Belum diisi klien</p>'}</div>
@@ -449,6 +523,8 @@ function vSession(){const s=SS(S.sel),c=C(s.c),m=s.m;
 const r1=x=>fmt((+x).toFixed(1));
 const kgOf=(m,k)=>k==='fat'?m.w*m.fat/100:m[k];
 const pctOf=(m,k)=>k==='fat'?m.fat:k==='mus'?m.mus/m.w*100:null;
+// Direction arrows (Val, 11 Dec): down for lemak/berat, up for otot, so both read as wins.
+const arr=(dir,sz,col)=>`<svg aria-hidden="true" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${col||'currentColor'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:${-sz*0.08}px;margin-right:${sz*0.12}px">${dir==='down'?'<path d="M12 4v16M5 13l7 7 7-7"/>':'<path d="M12 20V4M5 11l7-7 7 7"/>'}</svg>`;
 const stCell=(m,k,extra)=>{const p=pctOf(m,k);return `<div class="stat"><b>${r1(kgOf(m,k))} kg</b><span style="font-size:13px;font-weight:700;color:#444;margin-top:3px">${p!=null?r1(p)+' %':'&nbsp;'}</span><span>${ML[k][0].toLowerCase()}</span>${extra||''}</div>`};
 const mGrid=m=>`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px">${['w','fat','mus'].map(k=>stCell(m,k)).join('')}</div>`;
 A.reject=()=>{DB.sessions=DB.sessions.filter(s=>s.id!==S.sel);A.back();A.toast('Booking ditolak')};
@@ -471,10 +547,10 @@ function vMe(){const k=DB.coach,t=k.totals;const own=S.mode==='coach';const pub=
  <div style="margin:16px 20px 0;position:relative;overflow:hidden;background:#151515;color:#fff;border-radius:24px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px">
   <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" style="position:absolute;top:0;left:0;opacity:.5"><circle cx="300" cy="30" r="5" fill="#fff"></circle><circle cx="330" cy="70" r="3" fill="#aaa"></circle><rect x="270" y="58" width="12" height="4" rx="2" fill="#fff" transform="rotate(30 276 60)"></rect><rect x="320" y="20" width="14" height="4" rx="2" fill="#888" transform="rotate(-25 327 22)"></rect><circle cx="250" cy="20" r="3" fill="#888"></circle><circle cx="345" cy="120" r="4" fill="#fff"></circle></svg>
   <p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#bbb;position:relative">Bareng Coach ${first[0]}</p>
-  <div style="position:relative"><p style="margin:0;font-size:76px;font-weight:900;line-height:.9;letter-spacing:-.04em">${t.fat}<span style="font-size:32px;letter-spacing:0"> kg</span></p><p style="margin:6px 0 0;font-size:21px;font-weight:800">lemak terbakar</p></div>
+  <div style="position:relative"><p style="margin:0;font-size:76px;font-weight:900;line-height:.9;letter-spacing:-.04em">${arr('down',52,'#fff')}${t.fat}<span style="font-size:32px;letter-spacing:0"> kg</span></p><p style="margin:6px 0 0;font-size:21px;font-weight:800">lemak terbakar</p></div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative">
-   <div style="background:#2a2a2a;border-radius:14px;padding:12px 10px"><p style="margin:0;font-size:22px;font-weight:900">+${t.muscle}<span style="font-size:13px"> kg</span></p><p style="margin:2px 0 0;font-size:12px;color:#bbb">otot</p></div>
-   <div style="background:#2a2a2a;border-radius:14px;padding:12px 10px"><p style="margin:0;font-size:22px;font-weight:900">${t.weight}<span style="font-size:13px"> kg</span></p><p style="margin:2px 0 0;font-size:12px;color:#bbb">berat turun</p></div></div>
+   <div style="background:#2a2a2a;border-radius:14px;padding:12px 10px"><p style="margin:0;font-size:22px;font-weight:900">${arr('up',18,'#fff')}${t.muscle}<span style="font-size:13px"> kg</span></p><p style="margin:2px 0 0;font-size:12px;color:#bbb">otot naik</p></div>
+   <div style="background:#2a2a2a;border-radius:14px;padding:12px 10px"><p style="margin:0;font-size:22px;font-weight:900">${arr('down',18,'#fff')}${t.weight}<span style="font-size:13px"> kg</span></p><p style="margin:2px 0 0;font-size:12px;color:#bbb">berat turun</p></div></div>
   <p style="margin:0;position:relative">${q(12)}${q(29)}</p></div>
  <div style="padding:28px 0 0;display:flex;flex-direction:column;gap:14px">
   <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px"><h2 class="h">Hasil klien</h2>${own?`<button class="lnk" onclick="A.S.baNew=null;A.sheet('addBA')">+ Tambah</button>`:''}</div>
@@ -486,14 +562,20 @@ function vMe(){const k=DB.coach,t=k.totals;const own=S.mode==='coach';const pub=
   <div style="margin-top:auto;position:relative"><p style="margin:0;font-size:15px;font-weight:800">${x.n}</p><p style="margin:3px 0 0;font-size:12px;color:#bbb">${fdate(x.from)} ${d2(x.from).getFullYear()} – ${fdate(x.to)} ${d2(x.to).getFullYear()} · ${x.s} sesi</p></div></div>`).join('')}</div>`:'<p class="meta" style="margin:8px 20px 0">Belum ada</p>'}</div>
  <div style="padding:28px 20px ${own?'20px':'110px'};display:flex;flex-direction:column;gap:12px"><h2 class="h">Latihan di</h2><div class="ph" style="height:120px;border-radius:16px;background:#e4e4e4">PETA</div>
   ${k.gyms.map(g=>{const a=(GYMS.find(x=>x[0]===g)||[])[1];return `<div><p style="margin:0;font-size:15px;font-weight:700">${g}</p>${a?`<p class="meta" style="margin-top:2px;font-size:13px">${a}</p>`:''}</div>`}).join('')}${own?`<button class="lnk" onclick="A.sheet('addGym')">+ Tambah lokasi gym</button>`:''}</div>
- ${own?`<div style="border-top:8px solid #f2f2f2"><button class="row" style="justify-content:space-between;height:56px" onclick="A.sheet('phone')"><span style="font-size:15px;font-weight:600">Nomor WhatsApp</span><span style="font-size:14px;color:#666;display:flex;align-items:center;gap:6px">${k.phone||'Belum diisi'}${ic('chev',16,'#999',2)}</span></button></div>`:''}
+ ${own?`<div style="border-top:8px solid #f2f2f2"><button class="row" style="justify-content:space-between;height:56px" onclick="A.sheet('phone')"><span style="font-size:15px;font-weight:600">Nomor WhatsApp</span><span style="font-size:14px;color:#666;display:flex;align-items:center;gap:6px">${k.phone||'Belum diisi'}${ic('chev',16,'#999',2)}</span></button>${outBtn()}${modeSw()}</div>`:''}
  </div>${pub&&S.stack.length?`<div class="bar"><button class="pri" onclick="A.toast('Membuka WhatsApp coach')">Chat via WhatsApp</button></div>`:''}</div>${own?coachNav():(S.stack.length?'':clientNav())}`}
 
-function vCHome(){const me=C(S.me);const mine=DB.sessions.filter(s=>s.c===S.me);const cs=closest(S.me);
+// Coach request for an existing account (security fix S2): the client accepts or declines.
+const invCard=()=>S.invite?`<div class="sect"><p style="margin:0;font-size:19px;font-weight:800;line-height:1.3">Coach ${S.invite} mengajak kamu latihan bareng</p>
+ <div style="display:flex;align-items:center;gap:16px;margin-top:16px"><button class="pri" style="flex:1" onclick="A.acceptInv()">Terima</button><button class="lnk" onclick="A.S.invite=null;A.toast('Undangan ditolak');A.R()">Tolak</button></div></div>`:'';
+A.acceptInv=()=>{S.invite=null;S.noCoach=false;DB=seedFull();A.toast('Yeay, kamu sudah terhubung dengan coach!');R(true)};
+A.demoInvite=()=>{DB=seedFresh('Rina Kusuma');S.fresh=true;S.noCoach=true;S.mode='client';S.scr='home';S.tab='home';S.stack=[];S.invite='Asmara';R(true)};
+function vCHome(){if(S.noCoach)return `<div class="col"><div class="scroll grey">${invCard()}${baseNudge()}<div class="sect"><p style="margin:0;font-size:22px;font-weight:800">${S.regName||DB.coach.name}</p><p class="meta" style="margin-top:6px">Belum terhubung ke coach</p></div></div></div>${clientNav()}`;
+const me=C(S.me);const mine=DB.sessions.filter(s=>s.c===S.me);const cs=closest(S.me);
  const nm=(me.ms||[]).filter(x=>x.by>=TODAY).sort((a,b)=>a.by<b.by?-1:1)[0];const now=nm&&mNow(S.me,nm.m),first=nm&&mFirst(S.me,nm.m);
  const act=(k,label,on)=>`<button onclick="${on}" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-size:12px;font-weight:600;padding:0;width:96px"><span style="width:48px;height:48px;border-radius:50%;background:#f2f2f2;display:flex;align-items:center;justify-content:center">${ic(k,20,'#151515',2)}</span>${label}</button>`;
- const ciOn=cs?`A.go('cSession',{sel:'${cs.id}'});A.sheet('checkin')`:"A.toast('Tidak ada sesi untuk check-in')";
- return `<div class="col"><div class="scroll grey">
+ const ciOn=cs?`A.go('cSession',{sel:'${cs.id}'});A.sheet('checkin')`:"A.toast('Belum ada sesi hari ini untuk check-in')";
+ return `<div class="col"><div class="scroll grey">${baseNudge()}
  <div class="sect">
   <div style="display:flex;align-items:center;gap:10px"><div class="av" style="width:36px;height:36px;font-size:12px">${ini(DB.coach.name)}</div><div><p style="margin:0;font-size:15px;font-weight:700">Coach ${DB.coach.name.split(' ')[0]}</p><p style="margin:0;font-size:12px;color:#777">${me.left} sesi tersisa</p></div></div>
   ${nm&&now!=null?`<p style="margin:20px 0 0;font-size:14px;color:#666">Milestone berikutnya · ${msTxt(nm).toLowerCase()} · ${fdate(nm.by)}</p>
@@ -504,14 +586,39 @@ function vCHome(){const me=C(S.me);const mine=DB.sessions.filter(s=>s.c===S.me);
  ${sessGroups(mine,true)}
  </div></div>${clientNav()}`}
 
-const vMeas=()=>{const cs=DB.sessions.find(s=>s.c===S.me&&s.d===TODAY&&s.in)||closest(S.me);const m=(cs&&cs.m)||{};
+// CR-001: lemak and otot each have a % and a kg field; typing one fills the other from berat.
+// Saved as lemak % and otot kg.
+const pf=x=>parseFloat(String(x||'').replace(',','.'));const f1=n=>isFinite(n)?String(Math.round(n*10)/10).replace('.',','):'';
+A.mIn=(k,u)=>{const g=id=>document.getElementById(id);const w=pf(g('m_w').value);if(k==='w'){['fat','mus'].forEach(x=>{const src=S.msrc[x]||'p';const v=pf(g(`m_${x}_${src}`).value);g(`m_${x}_${src==='p'?'k':'p'}`).value=w&&isFinite(v)?f1(src==='p'?v*w/100:v/w*100):''});return}
+ S.msrc[k]=u;const v=pf(g(`m_${k}_${u}`).value);g(`m_${k}_${u==='p'?'k':'p'}`).value=w&&isFinite(v)?f1(u==='p'?v*w/100:v/w*100):''};
+const pair=k=>`<div class="f"><label>${ML[k][0]}</label><div style="display:flex;gap:10px">${['p','k'].map(u=>`<div style="flex:1;min-width:0;position:relative"><input id="m_${k}_${u}" inputmode="decimal" oninput="A.mIn('${k}','${u}')" style="padding-right:40px"><span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14px;color:#888;font-weight:600">${u==='p'?'%':'kg'}</span></div>`).join('')}</div></div>`;
+// CR-004 (Val 11 Dec: not mandatory): a nudge card on Beranda opens this page until the start ukuran is saved.
+// Saved as "Awal"; not counted in public totals.
+const baseNudge=()=>S.baseDone?'':`<button onclick="A.go('onboard')" style="display:block;width:100%;text-align:left;border:0;background:#151515;color:#fff;padding:22px 20px;margin-bottom:12px;cursor:pointer"><p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;color:#bbb">LANGKAH PERTAMA</p><p style="margin:6px 0 0;font-size:22px;font-weight:900;line-height:1.2">Catat ukuran awalmu</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span style="font-size:14px;color:#ddd">Biar progresmu kelihatan dari hari pertama</span><span style="background:#fff;color:#151515;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;white-space:nowrap;margin-left:12px">Isi sekarang</span></div></button>`;
+const vOnboard=()=>{if(!S.msrc)S.msrc={};return `<div class="col">${backBtn()}<div class="scroll">
+ <div style="padding:8px 20px 0"><h1 style="margin:0;font-size:28px;font-weight:900;line-height:1.15">Ukuran kamu sekarang</h1><p class="meta" style="margin-top:8px;font-size:15px">Titik awal perjalananmu. Semangat!</p>
+ <div style="display:flex;flex-direction:column;gap:16px;margin-top:28px"><div class="f"><label>Berat (kg)</label><input id="m_w" inputmode="decimal" oninput="A.mIn('w')"></div>${pair('fat')}${pair('mus')}</div></div>
+ </div><div class="bar"><button class="pri" onclick="A.saveBase()">Simpan ukuran awal</button></div></div>`};
+A.saveBase=()=>{const g=id=>pf(document.getElementById(id).value);const w=g('m_w');if(!w){A.toast('Isi berat');return}const fat=g('m_fat_p')||0,mus=g('m_mus_k')||0;if(fat>=80||mus>=w){A.toast('Cek lagi angkanya');return}S.base={w,fat,mus};S.baseDone=true;S.msrc={};A.back();A.toast('Titik awal tersimpan. Yuk mulai!')};
+// CR-009: anti-fraud at input. Ukuran only on a checked-in session; change since the first counted
+// ukuran (checked-in session) must stay within a small allowance + a weekly rate.
+const firstCounted=c=>DB.sessions.filter(s=>s.c===c&&s.in&&s.m&&s.m.w).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.f-b.f)[0];
+const fraudMsg=(c,d,w,fatP,mus)=>{const f=firstCounted(c);if(!f)return null;
+ const wk=Math.max(0,(d2(d)-d2(f.d))/6048e5),since=fdate(f.d),r=x=>String(Math.round(x*10)/10).replace('.',',');
+ const maxW=2+1.5*wk,maxF=1+1*wk,maxM=1+0.5*wk;
+ if(f.m.w-w>maxW)return `Berat turun ${r(f.m.w-w)} kg sejak ${since}. Maksimal ${r(maxW)} kg. Cek lagi angkanya ya.`;
+ if(f.m.fat&&fatP){const f0=f.m.w*f.m.fat/100,f1=w*fatP/100;if(f0-f1>maxF)return `Lemak turun ${r(f0-f1)} kg sejak ${since}. Maksimal ${r(maxF)} kg. Cek lagi angkanya ya.`}
+ if(f.m.mus&&mus&&mus-f.m.mus>maxM)return `Otot naik ${r(mus-f.m.mus)} kg sejak ${since}. Maksimal ${r(maxM)} kg. Cek lagi angkanya ya.`;
+ return null};
+const vMeas=()=>{if(!S.msrc)S.msrc={};const cs=DB.sessions.find(s=>s.c===S.me&&s.d===TODAY&&s.in);const open=!cs&&DB.sessions.find(s=>s.c===S.me&&s.d===TODAY&&!s.in&&!s.pend);const m=(cs&&cs.m)||{};
+ if(!cs)return `<div class="col">${backBtn()}<div class="scroll grey"><div class="sect" style="padding-top:8px"><h1 style="margin:0;font-size:26px;font-weight:800">Update ukuran</h1><p style="margin:12px 0 0;font-size:15px;color:#555;line-height:1.5">${open?'Check-in dulu, lalu catat ukuranmu hari ini.':'Ukuran dicatat di hari latihan, setelah check-in.'}</p></div></div>${open?`<div class="bar"><button class="pri" onclick="A.go('cSession',{sel:'${open.id}'});A.sheet('checkin')">Check-in</button></div>`:''}</div>`;
  return `<div class="col">${backBtn()}<div class="scroll grey">
  <div class="sect" style="padding-top:8px"><h1 style="margin:0;font-size:26px;font-weight:800">Update ukuran</h1>${cs?`<p class="meta" style="margin-top:4px">${when(cs.d)} · ${hh(cs.f)} · ${cs.loc}</p>`:''}
-  <div style="display:flex;flex-direction:column;gap:16px;margin-top:24px">${['w','fat','mus'].map(k=>`<div class="f"><label>${ML[k][0]} (${ML[k][1]})</label><input id="m_${k}" inputmode="decimal" value="${m[k]!=null?fmt(m[k]):''}"></div>`).join('')}</div></div>
- </div><div class="bar"><button class="pri" onclick="A.saveMeas2('${cs?cs.id:''}')">Simpan ukuran</button></div></div>`};
-A.saveMeas2=id=>{if(!id){A.toast('Belum ada sesi');return}const v=x=>+(document.getElementById('m_'+x).value.replace(',','.')||0);SS(id).m={w:v('w'),fat:v('fat'),mus:v('mus')};A.back();A.toast('Ukuran disimpan')};
+  ${cs&&cs.m?mGrid(cs.m):`<div style="display:flex;flex-direction:column;gap:16px;margin-top:24px"><div class="f"><label>Berat (kg)</label><input id="m_w" inputmode="decimal" oninput="A.mIn('w')"></div>${pair('fat')}${pair('mus')}</div>`}</div>
+ </div>${cs&&cs.m?'':`<div class="bar"><button class="pri" onclick="A.saveMeas2('${cs?cs.id:''}')">Simpan ukuran</button></div>`}</div>`};
+A.saveMeas2=id=>{if(!id){A.toast('Belum ada sesi');return}const v=x=>+(document.getElementById('m_'+x).value.replace(',','.')||0);const w=v('w');if(!w){A.toast('Isi berat');return}const fat=pf(document.getElementById('m_fat_p').value)||0;const mus=pf(document.getElementById('m_mus_k').value)||0;if(fat>=80||mus>=w){A.toast('Cek lagi angkanya');return}const bad=fraudMsg(SS(id).c,SS(id).d,w,fat,mus);if(bad){A.toast(bad);return}S.msrc={};SS(id).m={w,fat,mus};A.back();A.toast('Ukuran tersimpan. Progresmu tercatat!')};
 
-A.sendTesti=()=>{const me=C(S.me);const mine=DB.sessions.filter(s=>s.c===S.me&&s.in).sort(byTime);DB.coach.testi.unshift({t:document.getElementById('tx').value||'Mantap, coach-nya sabar dan detail.',n:me.name,from:mine[0]?mine[0].d:TODAY,to:mine.length?mine[mine.length-1].d:TODAY,s:stats(me).done});A.back();A.toast('Testimoni terkirim')};
+A.sendTesti=()=>{const me=C(S.me);const mine=DB.sessions.filter(s=>s.c===S.me&&s.in).sort(byTime);DB.coach.testi.unshift({t:document.getElementById('tx').value||'Mantap, coach-nya sabar dan detail.',n:me.name,from:mine[0]?mine[0].d:TODAY,to:mine.length?mine[mine.length-1].d:TODAY,s:stats(me).done});A.back();A.toast('Testimoni terkirim. Makasih banyak!')};
 const vTesti=()=>`<div class="col">${backBtn()}<div class="scroll grey">
  <div class="sect" style="padding-top:8px"><div style="display:flex;align-items:center;gap:10px"><div class="av" style="width:44px;height:44px">${ini(DB.coach.name)}</div><p style="margin:0;font-size:22px;font-weight:800">Latihan bareng Coach ${DB.coach.name.split(' ')[0]}</p></div>
   <div class="f" style="margin-top:24px"><textarea id="tx" placeholder="Ceritakan hasil latihanmu" style="height:200px"></textarea></div></div>
@@ -525,11 +632,11 @@ function vCSession(){const s=SS(S.sel),m=s.m;
   <p style="margin:2px 0 0;font-size:28px;font-weight:900">${progName(s)||'–'}</p></div>
  <div class="sect"><p class="gh">Catatan kondisi</p><p style="margin:8px 0 0;font-size:15px;line-height:1.5">${s.note||'<span style="color:#666">Belum ada</span>'}</p></div>
  <div class="sect" style="margin-bottom:0"><p class="gh">Ukuran badan</p>
-  ${m?mGrid(m)
+  ${m?mGrid(m):!s.in?`<p style="margin:8px 0 0;font-size:15px;color:#666">${s.d===TODAY&&!s.pend?'Check-in dulu, lalu catat ukuranmu.':'Belum ada'}</p>`
   :`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px"><div class="f"><label>Berat (kg)</label><input id="mw" inputmode="decimal"></div><div class="f"><label>Lemak (%)</label><input id="mf" inputmode="decimal" placeholder="–"></div><div class="f"><label>Otot (kg)</label><input id="mm" inputmode="decimal" placeholder="–"></div></div>
    <button class="lnk" style="margin-top:4px" onclick="A.saveMeas('${s.id}')">Simpan ukuran</button>`}</div>
- </div>${s.pend?'':`<div class="bar">${s.in?'<div class="pri" style="display:flex;align-items:center;justify-content:center;background:#e8e8e8;color:#151515">✓ Sudah check-in</div>':missed(s)?'':`<button class="pri" onclick="A.sheet('checkin')">Check-in</button>`}</div>`}</div>`}
-A.saveMeas=id=>{const v=x=>+(document.getElementById(x).value.replace(',','.')||0);SS(id).m={w:v('mw'),fat:v('mf'),mus:v('mm')};A.toast('Ukuran disimpan')};
+ </div>${s.pend||(!s.in&&s.d!==TODAY)?'':`<div class="bar">${s.in?'<div class="pri" style="display:flex;align-items:center;justify-content:center;background:#e8e8e8;color:#151515">✓ Sudah check-in</div>':s.d!==TODAY?'':`<button class="pri" onclick="A.sheet('checkin')">Check-in</button>`}</div>`}</div>`}
+A.saveMeas=id=>{const v=x=>+(document.getElementById(x).value.replace(',','.')||0);const bad=fraudMsg(SS(id).c,SS(id).d,v('mw'),v('mf'),v('mm'));if(bad){A.toast(bad);return}SS(id).m={w:v('mw'),fat:v('mf'),mus:v('mm')};A.toast('Ukuran tersimpan. Progresmu tercatat!')};
 
 const vFind=()=>{const loc=S.findLoc;return `<div class="col"><div class="scroll">
  <h1 class="h1">Cari coach</h1>
@@ -542,49 +649,52 @@ const vFind=()=>{const loc=S.findLoc;return `<div class="col"><div class="scroll
   <div style="flex-grow:1"><p style="margin:0;font-size:16px;font-weight:700">${x.n}</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${x.sp.map(p=>`<span class="chip" style="font-size:12px;padding:5px 10px">${p}</span>`).join('')}</div><p class="meta" style="font-size:12px">${x.ct}</p><p class="meta" style="font-size:12px">${x.g}</p><p style="margin:2px 0 0;font-size:13px"><b>${x.s}</b> sesi selesai</p></div>${ic('chev',18,'#999',2)}</button>`).join('')}</div>`:''}
  </div></div>${clientNav()}`};
 
-const vCMe=()=>{const me=C(S.me);const hist=DB.sessions.filter(s=>s.c===S.me&&s.m).sort(byTime).reverse();const cur=hist[0]&&hist[0].m;
+const vCMe=()=>{if(S.noCoach)return `<div class="col"><div class="scroll grey"><div class="sect" style="padding-top:24px"><h1 style="margin:0 0 16px;font-size:26px;font-weight:800">Profil saya</h1><div class="f"><label>Nama</label><input value="${DB.coach.name}"></div></div>${outBtn()}${modeSw()}</div></div>${clientNav()}`;const me=C(S.me);const hist=DB.sessions.filter(s=>s.c===S.me&&s.m).sort(byTime).reverse();const cur=hist[0]&&hist[0].m;
  return `<div class="col"><div class="scroll grey">
  <div class="sect" style="padding-top:24px"><h1 style="margin:0 0 16px;font-size:26px;font-weight:800">Profil saya</h1><div class="f"><label>Nama</label><input value="${me.name}"></div></div>
  <div class="sect"><p class="gh">Ukuran sekarang</p>${cur?mGrid(cur):'<p class="meta" style="margin-top:8px">Belum ada</p>'}</div>
  <div class="sect" style="padding-bottom:4px"><p class="gh">Riwayat ukuran<span class="m">${hist.length}</span></p><div style="margin-top:4px">${hist.map(s=>`<div class="li" style="cursor:default"><p style="flex:1;margin:0;font-size:15px;font-weight:700">${when(s.d)}</p><span style="font-size:13px;color:#555">${r1(s.m.w)} · ${r1(kgOf(s.m,'fat'))} · ${r1(s.m.mus)} kg</span></div>`).join('')}</div></div>
  <div class="sect" style="display:flex;justify-content:space-between;align-items:center"><p class="gh">Coach</p><span style="font-size:15px;font-weight:600">${DB.coach.name}</span></div>
  <button class="sect" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:left" onclick="A.go('testi')"><span class="gh">Tulis testimoni</span>${ic('chev',18,'#999',2)}</button>
+ ${outBtn()}${modeSw()}
  </div></div>${clientNav()}`};
 
 function vSheet(){const x=S.sheet;if(!x)return'';let h='';
  const opt=(label,on)=>`<button class="opt" onclick="${on}">${label}<span style="font-size:20px;color:#999">›</span></button>`;
  if(x==='left')h=`<h2>Atur paket · ${C(S.sel).name.split(' ')[0]}</h2><div style="display:flex;align-items:center;justify-content:space-between;padding:16px 0"><div><p style="margin:0;font-size:40px;font-weight:900;line-height:1">${S.form.left}</p><p style="margin:4px 0 0;font-size:14px;color:#666">sesi tersisa</p></div><div style="display:flex;gap:12px"><button onclick="A.S.form.left=Math.max(0,A.S.form.left-1);A.R()" style="width:52px;height:52px;border-radius:50%;border:0;background:#f2f2f2;font-size:24px;font-weight:600">−</button><button onclick="A.S.form.left++;A.R()" style="width:52px;height:52px;border-radius:50%;border:0;background:#f2f2f2;font-size:24px;font-weight:600">+</button></div></div><button class="pri" onclick="A.C(A.S.sel).left=A.S.form.left;A.S.sheet=null;A.toast('Sisa sesi disimpan')">Simpan</button>`;
- if(x==='status')h=`<h2>Luluskan ${C(S.sel).name.split(' ')[0]}?</h2><p style="margin:0 0 8px;font-size:15px;color:#555">Bisa diaktifkan lagi kapan saja.</p><button class="pri" onclick="A.C(A.S.sel).off='grad';A.S.sheet=null;A.toast('Klien lulus')">Luluskan</button><button class="ghost" onclick="A.close()">Batal</button>`;
+ if(x==='status')h=`<h2>Luluskan ${C(S.sel).name.split(' ')[0]}?</h2><p style="margin:0 0 8px;font-size:15px;color:#555">Bisa diaktifkan lagi kapan saja.</p><button class="pri" onclick="A.C(A.S.sel).off='grad';A.S.sheet=null;A.toast('Selamat, klienmu lulus!')">Luluskan</button><button class="ghost" onclick="A.close()">Batal</button>`;
  if(x==='ms'){const F=S.form;h=`<h2>${F.big?'Target besar':'Milestone'}</h2><div style="display:flex;gap:8px;margin-bottom:8px">${['w','fat','mus'].map(k=>`<button class="chip" style="${F.m===k?'background:#151515;color:#fff':''}" onclick="A.S.form.m='${k}';A.R()">${ML[k][0]}</button>`).join('')}</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="f"><label>Target (${ML[F.m][1]})</label><input id="msv" inputmode="decimal"></div><div class="f"><label>Tanggal</label><input id="msd" type="date" value="2027-01-31"></div></div>
   <button class="pri" style="margin-top:12px" onclick="A.saveMs()">Simpan</button>`}
- if(x==='waTesti'){const c=C(S.sel);h=`<h2>Minta testimoni</h2><div style="background:#f2f2f2;border-radius:14px;padding:14px;font-size:15px;line-height:1.5">Halo ${c.name.split(' ')[0]}, makasih sudah latihan bareng aku. Boleh minta testimoni singkat? Tulis di sini ya: <span style="font-weight:700">[link testimoni]</span></div><button class="pri" style="margin-top:8px" onclick="A.S.sheet=null;A.toast('Membuka WhatsApp')">Kirim lewat WhatsApp</button>`}
+ if(x==='waTesti'){const c=C(S.sel);h=`<h2>Minta testimoni</h2><div style="background:#f2f2f2;border-radius:14px;padding:14px;font-size:15px;line-height:1.5">Halo ${c.name.split(' ')[0]}, makasih sudah semangat latihan bareng aku! Boleh minta testimoni singkat? Tulis di sini ya: <span style="font-weight:700">[link testimoni]</span></div><button class="pri" style="margin-top:8px" onclick="A.S.sheet=null;A.toast('Membuka WhatsApp')">Kirim lewat WhatsApp</button>`}
  if(x==='addGym')h=`<h2>Tambah lokasi gym</h2><div class="f"><input placeholder="Cari gym"></div>${GYMS.map(([n,a])=>`<button class="opt" style="flex-direction:column;align-items:flex-start;gap:2px" onclick="if(!A.DB().coach.gyms.includes('${n}'))A.DB().coach.gyms.push('${n}');A.close()"><span>${n}</span><span style="font-size:13px;font-weight:400;color:#666">${a}</span></button>`).join('')}<p style="margin:4px 0 0;font-size:11px;color:#999;text-align:right">Google Places</p>`;
  if(x==='pickPack')h=`<h2>Menu latihan</h2>${DB.packs.filter(p=>!S.form.pk.includes(p.id)).map(p=>`<button class="opt" style="flex-direction:column;align-items:flex-start;gap:4px;padding:16px 0" onclick="A.S.form.pk.push('${p.id}');A.close()"><span>${p.name}</span><span style="font-size:13px;font-weight:400;color:#666">${p.ex.map(e=>e.n).join(', ')}</span></button>`).join('')}<button class="opt" style="justify-content:flex-start;gap:10px;border-bottom:0;padding:18px 0" onclick="A.S.sheet=null;A.newPack()">${ic('plus',18,'#151515',2.5)}Buat menu latihan baru</button>`;
  if(x==='pickLoc')h=`<h2>Lokasi</h2><div class="f"><input placeholder="Cari tempat"></div>${GYMS.map(([n,a])=>`<button class="opt" style="flex-direction:column;align-items:flex-start;gap:2px" onclick="A.S.form.loc='${n}';A.close()"><span>${n}</span><span style="font-size:13px;font-weight:400;color:#666">${a}</span></button>`).join('')}<p style="margin:4px 0 0;font-size:11px;color:#999;text-align:right">Google Maps</p>`;
  if(x==='addEx'){const qq=(S.exq||'').toLowerCase();const res=LIB.filter(n=>n.toLowerCase().includes(qq));h=`<h2>Tambah latihan</h2><div class="f"><input id="exq" placeholder="Cari gerakan" value="${S.exq||''}" oninput="A.S.exq=this.value;A.R()"></div>
-  <div style="min-height:300px">${res.map(n=>`<button class="opt" style="justify-content:flex-start;gap:14px" onclick="A.S.pk.ex.push({n:'${n}',s:[[0,10],[0,10],[0,10]]});A.close()"><div class="ph" style="width:44px;height:44px;border-radius:10px;font-size:9px;flex-shrink:0">GIF</div>${n}</button>`).join('')||'<p class="meta">Tidak ketemu</p>'}</div>`}
- if(x==='wa'){const ss=SS(S.sel);h=`<h2>Ingatkan check-in</h2><div style="background:#f2f2f2;border-radius:14px;padding:14px;font-size:15px;line-height:1.5">Halo ${C(ss.c).name.split(' ')[0]}, sesi kita ${when(ss.d).toLowerCase()} jam ${hh(ss.f)} di ${ss.loc}. Jangan lupa check-in ya: <span style="font-weight:700">[link check-in]</span></div><button class="pri" style="margin-top:8px" onclick="A.S.sheet=null;A.toast('Membuka WhatsApp')">Kirim lewat WhatsApp</button>`}
- if(x==='del')h=`<h2>Hapus sesi ${C(SS(S.sel).c).name.split(' ')[0]}, ${when(SS(S.sel).d)} ${hh(SS(S.sel).f)}?</h2><button class="pri" style="background:#c62828" onclick="A.delSess()">Hapus</button><button class="ghost" onclick="A.close()">Batal</button>`;
+  <div style="min-height:300px">${res.map(n=>`<button class="opt" style="justify-content:flex-start;gap:14px" onclick="A.S.pk.ex.push({n:'${n}',s:A.exType('${n}')==='time'?[[0,30],[0,30],[0,30]]:[[0,10],[0,10],[0,10]]});A.close()"><div class="ph" style="width:44px;height:44px;border-radius:10px;font-size:9px;flex-shrink:0">GIF</div>${n}</button>`).join('')||'<p class="meta">Tidak ketemu</p>'}</div>`}
+ if(x==='wa'){const ss=SS(S.sel);h=`<h2>Ingatkan check-in</h2><div style="background:#f2f2f2;border-radius:14px;padding:14px;font-size:15px;line-height:1.5">Halo ${C(ss.c).name.split(' ')[0]}, sampai ketemu ${when(ss.d).toLowerCase()} jam ${hh(ss.f)} di ${ss.loc} ya. Jangan lupa check-in di sini: <span style="font-weight:700">[link check-in]</span></div><button class="pri" style="margin-top:8px" onclick="A.S.sheet=null;A.toast('Membuka WhatsApp')">Kirim lewat WhatsApp</button>`}
+ if(x==='del')h=`<h2>Hapus sesi ${C(SS(S.sel).c).name.split(' ')[0]}, ${when(SS(S.sel).d)} ${hh(SS(S.sel).f)}?</h2>${laterOf(SS(S.sel)).length?`<button class="pri" style="background:#c62828" onclick="A.delSess()">Hapus sesi ini</button><button class="pri" style="background:#fff;color:#c62828;border:1.5px solid #c62828;margin-top:8px" onclick="A.delSess(1)">Hapus ini dan ${laterOf(SS(S.sel)).length} sesi berikutnya</button>`:`<button class="pri" style="background:#c62828" onclick="A.delSess()">Hapus</button>`}<button class="ghost" onclick="A.close()">Batal</button>`;
  if(x==='checkin')h=`<h2>Check-in sesi ini?</h2><p style="margin:0 0 8px;font-size:15px;color:#555">${when(SS(S.sel).d)} · ${hh(SS(S.sel).f)} · ${SS(S.sel).loc}</p><button class="pri" onclick="A.doCheckin()">Check-in</button><button class="ghost" onclick="A.close()">Batal</button>`;
  if(x==='addSpec')h=`<h2>Spesialisasi</h2><div class="f"><input id="spn"></div><button class="pri" style="margin-top:8px" onclick="A.DB().coach.spec.push(document.getElementById('spn').value||'Spesialisasi');A.close()">Tambah</button>`;
- if(x==='addCert'){const names=['BNSP Pelatih Kebugaran','ACE Personal Trainer','NASM CPT'];const ci=S.form&&S.form.cert!=null?S.form.cert:-1;h=`<h2>Tambah sertifikasi</h2>${names.map((n,i)=>`<button class="opt" style="font-weight:${ci===i?800:600}" onclick="A.S.form.cert=${i};A.R()">${n}<span>${ci===i?'●':'○'}</span></button>`).join('')}<div class="ph" style="height:110px;border-radius:14px;background:#f2f2f2;margin-top:8px;font-size:13px">+ FOTO SERTIFIKAT</div><button class="pri" style="margin-top:8px" onclick="A.DB().coach.certs.push({n:${JSON.stringify(names).replace(/"/g,"'")}[Math.max(0,A.S.form.cert||0)],v:false});A.S.sheet=null;A.toast('Menunggu verifikasi')">Kirim untuk verifikasi</button>`}
+ if(x==='addCert'){const names=['BNSP Pelatih Kebugaran','ACE Personal Trainer','NASM CPT'];const ci=S.form&&S.form.cert!=null?S.form.cert:-1;h=`<h2>Tambah sertifikasi</h2>${names.map((n,i)=>`<button class="opt" style="font-weight:${ci===i?800:600}" onclick="A.S.form.cert=${i};A.R()">${n}<span>${ci===i?'●':'○'}</span></button>`).join('')}<div class="ph" style="height:110px;border-radius:14px;background:#f2f2f2;margin-top:8px;font-size:13px">+ FOTO SERTIFIKAT</div><button class="pri" style="margin-top:8px" onclick="A.DB().coach.certs.push({n:${JSON.stringify(names).replace(/"/g,"'")}[Math.max(0,A.S.form.cert||0)],v:false});A.S.sheet=null;A.toast('Terkirim! Tim PowerHouse segera memverifikasi')">Kirim untuk verifikasi</button>`}
  if(x==='addBA'){const N=S.baNew||{};const slot=(k,l,r)=>`<label style="flex:1;min-width:0;position:relative;cursor:pointer;border-radius:${r};overflow:hidden;background:${k==='b'?'#f2f2f2':'#e6e6e6'};display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#666;font-size:13px;font-weight:700">${N[k]?`<img src="${N[k]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`${ic('plus',22,'#666',2.2)}${l}`}<input type="file" accept="image/*" style="display:none" onchange="A.pickImg(this,'${k}')"></label>`;
   h=`<h2>Hasil klien</h2><div style="display:flex;gap:4px;height:220px">${slot('b','Foto sebelum','12px 0 0 12px')}${slot('a','Foto sesudah','0 12px 12px 0')}</div><button class="pri" style="margin-top:8px;${N.b&&N.a?'':'opacity:.35'}" onclick="A.saveBA()">Simpan</button>`}
  if(x==='phone')h=`<h2>Nomor WhatsApp</h2><div class="f"><input value="${DB.coach.phone}" inputmode="tel"></div><button class="pri" style="margin-top:8px" onclick="A.close()">Simpan</button>`;
  if(x==='city')h=`<h2>Pilih kota</h2>${['Batam','Tanjung Pinang','Jakarta Selatan','Bandung','Surabaya'].map(c=>opt(c,`A.S.findLoc='${c}';A.close()`)).join('')}`;
  if(x==='gym')h=`<h2>Pilih gym</h2><div class="f"><input placeholder="Cari gym"></div>${GYMS.map(([c])=>opt(c,`A.S.findLoc='${c}';A.close()`)).join('')}`;
  return `<div class="dim" onclick="A.close()"></div><div class="sheet"><div class="grab"></div>${h}</div>`}
-A.doCheckin=()=>{const s=SS(S.sel);s.in=true;C(s.c).left=Math.max(0,C(s.c).left-1);S.sheet=null;A.toast('Check-in tercatat · sisa sesi '+C(s.c).left)};
+A.doCheckin=()=>{const s=SS(S.sel);s.in=true;C(s.c).left=Math.max(0,C(s.c).left-1);S.sheet=null;A.toast('Check-in berhasil, semangat latihannya! Sisa sesi '+C(s.c).left)};
 A.saveMs=()=>{const F=S.form,c=C(S.sel);const v=+(document.getElementById('msv').value.replace(',','.')||0)||(F.m==='w'?80:F.m==='fat'?20:35);const x={m:F.m,v,by:document.getElementById('msd').value||'2027-01-31'};if(F.big)c.big=x;else(c.ms=c.ms||[]).push(x);S.sheet=null;A.toast('Disimpan')};
 A.pickImg=(el,k)=>{const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.baNew=Object.assign({},S.baNew,{[k]:r.result});R()};r.readAsDataURL(f)};
-A.saveBA=()=>{const N=S.baNew||{};if(!(N.b&&N.a)){A.toast('Pilih foto sebelum dan sesudah');return}DB.coach.ba.unshift(N);S.baNew=null;S.sheet=null;A.toast('Hasil klien ditambahkan')};
-A.delSess=()=>{DB.sessions=DB.sessions.filter(s=>s.id!==S.sel);S.sheet=null;A.back();A.toast('Sesi dihapus')};
+A.saveBA=()=>{const N=S.baNew||{};if(!(N.b&&N.a)){A.toast('Pilih foto sebelum dan sesudah');return}DB.coach.ba.unshift(N);S.baNew=null;S.sheet=null;A.toast('Hasil klien tersimpan. Mantap!')};
+// CR-005: later sessions of the same series that are not checked in yet
+const laterOf=s=>s.sr?DB.sessions.filter(x=>x.sr===s.sr&&x.id!==s.id&&x.d>s.d&&!x.in):[];
+A.delSess=all=>{const s0=SS(S.sel),drop=new Set([S.sel,...(all?laterOf(s0).map(x=>x.id):[])]);DB.sessions=DB.sessions.filter(s=>!drop.has(s.id));S.sheet=null;A.back();A.toast('Sesi dihapus')};
 
 const R=A.R=(resetScroll)=>{const el=document.querySelector('#phone .scroll');const keep=el&&!resetScroll?el.scrollTop:0;let v;const fid=document.activeElement&&document.activeElement.id;
  if(S.mode==='auth')v=({login:vLogin,register:vRegister,otp:vOtp,forgot:vForgot,newpw:vNewPw}[S.scr]||vLogin)();
  else if(S.mode==='coach')v=({home:vHome,prog:vProgList,clients:vClients,sched:vSched,me:vMe,client:vClient,invite:vInvite,progEdit:vProgEdit,pack:vPack,editor:vEditor,session:vSession}[S.scr]||vHome)();
- else v=({home:vCHome,find:vFind,sched:vSched,me:vCMe,cEditor:vEditor,editor:vEditor,cSession:vCSession,session:vCSession,pub:vMe,meas:vMeas,testi:vTesti}[S.scr]||vCHome)();
+ else v=({home:vCHome,onboard:vOnboard,find:vFind,sched:vSched,me:vCMe,cEditor:vEditor,editor:vEditor,cSession:vCSession,session:vCSession,pub:vMe,meas:vMeas,testi:vTesti}[S.scr]||vCHome)();
  document.getElementById('phone').innerHTML=v+vSheet()+(S.toast?`<div class="toast">${S.toast}</div>`:'');
  if(fid){const f=document.getElementById(fid);if(f&&f.setSelectionRange){f.focus();const L=f.value.length;try{f.setSelectionRange(L,L)}catch(e){}}}
  ['auth','coach','client'].forEach(m=>document.getElementById('m-'+m).classList.toggle('on',S.mode===m));
